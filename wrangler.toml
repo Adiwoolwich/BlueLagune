@@ -1,6 +1,20 @@
 name = "bluelagune"
 main = "worker.ts"
 compatibility_date = "2025-01-01"
+# BL-22: workers.dev bleibt wie bisher an. Ohne diese Zeile schaltet wrangler workers.dev ab, sobald routes gesetzt sind.
+workers_dev = true
+
+# Routen (BL-22). ACHTUNG: wrangler deploy ersetzt Routen (PUT) und Custom Domains (changeset replace_state=true)
+# dieses Workers komplett durch diese Liste. Der Apex muss deshalb hier stehen, sonst fällt blue-lagune.com weg.
+# Apex: Custom Domain (so heute live, Worker ist Origin). www: Route vor dem bestehenden proxied DNS-Eintrag,
+# keine Custom Domain (die würde den www-DNS-Eintrag überschreiben). www liefert nur 301 (worker/www.ts).
+[[routes]]
+pattern = "blue-lagune.com"
+custom_domain = true
+
+[[routes]]
+pattern = "www.blue-lagune.com/*"
+zone_name = "blue-lagune.com"
 
 [assets]
 directory = "./dist"

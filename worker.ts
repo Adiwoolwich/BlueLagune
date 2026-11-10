@@ -1,6 +1,7 @@
 import { EmailMessage } from "cloudflare:email";
 import { VisitorStore, handleAdmin, type KV } from "./worker/visitors";
 import { MetricStore, handleMetric, handleMetricAdmin } from "./worker/metrics";
+import { wwwRedirect } from "./worker/www";
 
 /**
  * Besuchszähler (Durable Object). Nur Tages-/Wochensummen; eindeutige Besucher pro Tag über
@@ -310,6 +311,10 @@ async function handleFeedback(request: Request, env: Env): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    // BL-22: www -> Apex (301, Pfad + Query), vor Sitemap, API, Besuchszähler und Assets.
+    const toApex = wwwRedirect(url);
+    if (toApex) return toApex;
 
     if (url.pathname === "/sitemap.xml") {
       return new Response(SITEMAP_XML.trim() + "\n", {
