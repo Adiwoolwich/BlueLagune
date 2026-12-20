@@ -1,6 +1,7 @@
 import { EmailMessage } from "cloudflare:email";
 import { VisitorStore, handleAdmin, type KV } from "./worker/visitors";
 import { MetricStore, handleMetric, handleMetricAdmin } from "./worker/metrics";
+import { isSpaRoute, notFoundResponse, serveAssetOrSpa, withSecurityHeaders, wwwRedirect } from "./worker/http";
 
 /**
  * Besuchszähler (Durable Object). Nur Tages-/Wochensummen; eindeutige Besucher pro Tag über
@@ -143,12 +144,6 @@ async function readCount(env: Env): Promise<number> {
 async function countVisit(env: Env, ip: string | null): Promise<void> {
   const stub = env.VISITORS.get(env.VISITORS.idFromName("global"));
   await stub.fetch("https://visitors/visit", { method: "POST", body: ip ?? "" });
-}
-
-function isSitePage(url: URL): boolean {
-  if (url.pathname.startsWith("/api/")) return false;
-  if (url.pathname.startsWith("/assets/")) return false;
-  return !/\.(js|css|png|jpe?g|svg|ico|webp|woff2?|map|json|txt|xml)$/i.test(url.pathname);
 }
 
 const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
@@ -311,22 +306,31 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
+    const redir = wwwRedirect(url);
+    if (redir) return redir;
+
     if (url.pathname === "/sitemap.xml") {
-      return new Response(SITEMAP_XML.trim() + "\n", {
-        status: 200,
-        headers: {
-          "Content-Type": "application/xml; charset=utf-8",
-          "Cache-Control": "public, max-age=0, must-revalidate",
-        },
-      });
+      return withSecurityHeaders(
+        new Response(SITEMAP_XML.trim() + "\n", {
+          status: 200,
+          headers: {
+            "Content-Type": "application/xml; charset=utf-8",
+            "Cache-Control": "public, max-age=0, must-revalidate",
+          },
+        }),
+        { isHtml: false },
+      );
     }
 
     if (url.pathname === "/api/visitors") {
       // Nur lesend (Anzeige); gezählt wird ausschließlich serverseitig beim Seitenabruf.
       const count = await readCount(env);
-      return Response.json(
-        { count },
-        { headers: { "Cache-Control": "no-store" } },
+      return withSecurityHeaders(
+        Response.json(
+          { count },
+          { headers: { "Cache-Control": "no-store" } },
+        ),
+        { isHtml: false },
       );
     }
 
@@ -338,46 +342,51 @@ export default {
       const rlHash = request.method === "POST" && env.PRO_TEST !== "off" ? await hashedIp(env, request.headers.get("CF-Connecting-IP")) : null;
       const headers: Record<string, string> = { "x-bl-pro-test": env.PRO_TEST ?? "" };
       if (rlHash) headers["x-bl-rl-hash"] = rlHash;
-      return stub.fetch("https://visitors/metric", { method: request.method === "POST" ? "POST" : "GET", body: request.method === "POST" ? body : undefined, headers });
+      const res = await stub.fetch("https://visitors/metric", { method: request.method === "POST" ? "POST" : "GET", body: request.method === "POST" ? body : undefined, headers });
+      return withSecurityHeaders(res, { isHtml: false });
     }
     if (url.pathname === "/admin/pro" && request.method === "GET") {
       const stub = env.VISITORS.get(env.VISITORS.idFromName("global"));
       const headers = new Headers(request.headers);
       headers.set("x-bl-admin-env", JSON.stringify({ ACCESS_TEAM_DOMAIN: env.ACCESS_TEAM_DOMAIN, ACCESS_AUD: env.ACCESS_AUD }));
-      return stub.fetch("https://visitors/metric-admin", { headers });
+      return withSecurityHeaders(await stub.fetch("https://visitors/metric-admin", { headers }));
     }
     if (url.pathname === "/admin/besuche" && request.method === "GET") {
       const stub = env.VISITORS.get(env.VISITORS.idFromName("global"));
       const headers = new Headers(request.headers);
       headers.set("x-bl-admin-env", JSON.stringify({ ACCESS_TEAM_DOMAIN: env.ACCESS_TEAM_DOMAIN, ACCESS_AUD: env.ACCESS_AUD }));
-      return stub.fetch("https://visitors/admin", { headers });
+      return withSecurityHeaders(await stub.fetch("https://visitors/admin", { headers }));
     }
 
     if (url.pathname === "/api/reports" && request.method === "GET") {
       const stub = env.VISITORS.get(env.VISITORS.idFromName("global"));
       const res = await stub.fetch("https://visitors/reports");
       const data = await res.json();
-      return json(data, res.status);
+      return withSecurityHeaders(json(data, res.status), { isHtml: false });
     }
     if (url.pathname === "/api/reports" && request.method === "POST") {
-      return handleReport(request, env);
+      return withSecurityHeaders(await handleReport(request, env), { isHtml: false });
     }
     if (url.pathname === "/api/reports" && request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders() });
+      return withSecurityHeaders(new Response(null, { headers: corsHeaders() }), { isHtml: false });
     }
 
     if (url.pathname === "/api/feedback" && request.method === "POST") {
-      return handleFeedback(request, env);
+      return withSecurityHeaders(await handleFeedback(request, env), { isHtml: false });
     }
     if (url.pathname === "/api/feedback" && request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders() });
+      return withSecurityHeaders(new Response(null, { headers: corsHeaders() }), { isHtml: false });
     }
 
-    if (request.method === "GET" && isSitePage(url)) {
+    if (url.pathname.startsWith("/api/")) {
+      return notFoundResponse(request, url);
+    }
+
+    if (request.method === "GET" && isSpaRoute(url.pathname)) {
       const ip = request.headers.get("CF-Connecting-IP");
       ctx.waitUntil(countVisit(env, ip).catch(() => undefined));
     }
 
-    return env.ASSETS.fetch(request);
+    return serveAssetOrSpa(request, url, env.ASSETS);
   },
 };
