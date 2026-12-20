@@ -111,12 +111,13 @@ const NOT_FOUND_HTML = `<!doctype html>
   <title>404 – Seite nicht gefunden | Blue Lagune</title>
   <style>
     :root { color-scheme: light dark; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; display: grid; place-items: center; min-height: 100dvh; padding: 1.5rem; background: #f8fafc; color: #0f172a; }
-    @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #e2e8f0; } a { color: #38bdf8; } }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; display: grid; place-items: center; box-sizing: border-box; min-height: 100dvh; padding: 1.5rem; background: #f8fafc; color: #0f172a; }
+    @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #e2e8f0; } }
     main { max-width: 28rem; text-align: center; }
     h1 { font-size: 1.5rem; margin: 0 0 0.75rem; }
     p { margin: 0 0 1.25rem; line-height: 1.5; opacity: 0.85; }
-    a { display: inline-block; padding: 0.65rem 1.25rem; border-radius: 999px; background: #0284c7; color: #fff; text-decoration: none; font-weight: 600; }
+    a { display: inline-block; padding: 0.65rem 1.25rem; border-radius: 999px; background: #0369a1; color: #fff; text-decoration: none; font-weight: 600; }
+    a:hover, a:focus-visible { background: #075985; }
   </style>
 </head>
 <body>

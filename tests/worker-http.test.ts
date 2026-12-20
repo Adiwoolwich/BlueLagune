@@ -191,3 +191,15 @@ describe("wrangler.toml Vertragsprüfung", () => {
     expect(toml).not.toContain('single-page-application');
   });
 });
+
+describe("404-Seite Layout & Kontrast (Cringe-Nachbesserung)", () => {
+  it("body mit box-sizing:border-box, Button #0369a1, keine tote Dark-Regel", async () => {
+    const url = new URL("https://blue-lagune.com/nicht-da");
+    const html = await notFoundResponse(new Request(url), url).text();
+    expect(html).toMatch(/body \{[^}]*box-sizing: border-box/);
+    expect(html).toMatch(/a \{[^}]*background: #0369a1/);
+    expect(html).toContain("background: #075985");
+    expect(html).not.toContain("#38bdf8");
+    expect(html).not.toContain("#0284c7");
+  });
+});
