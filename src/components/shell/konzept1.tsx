@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, Clock, Crown, Globe2, HelpCircle, Heart, Layers, List, Map as MapIcon, MapPin, MoreHorizontal, Navigation, Plus, Route, Satellite, Search, Share2, SlidersHorizontal, X } from "lucide-react";
+import { BookOpen, Clock, Crown, Globe2, HelpCircle, Heart, Layers, List, Map as MapIcon, MapPin, MessageSquare, MoreHorizontal, Navigation, Plus, Route, Satellite, Search, Share2, SlidersHorizontal, X } from "lucide-react";
 import { MapHost } from "../map-host";
 import { LocateButton, SearchBar, StationPanel } from "../station-panel";
 import { OfflineButton, OfflineNotice } from "../offline-panel";
@@ -479,6 +479,29 @@ function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
   );
 }
 
+/** Mobil: Unterkante des Offline-Hinweises → --k1-feedback-top (+8 px), damit Feedback-Button & Hinweis nie überlappen. */
+function useFeedbackBelowOfflineNote() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => {
+      const n = document.querySelector(".k1-top [data-bl-offline-note]");
+      const b = n?.getBoundingClientRect();
+      if (b && b.height > 0) root.style.setProperty("--k1-feedback-top", `${Math.ceil(b.bottom + 8)}px`);
+      else root.style.removeProperty("--k1-feedback-top");
+    };
+    update();
+    const mo = new MutationObserver(update);
+    const top = document.querySelector(".k1-top");
+    if (top) mo.observe(top, { childList: true, subtree: true });
+    window.addEventListener("resize", update);
+    return () => {
+      mo.disconnect();
+      window.removeEventListener("resize", update);
+      root.style.removeProperty("--k1-feedback-top");
+    };
+  }, []);
+}
+
 export function Konzept1Shell(props: ShellProps) {
   const { stations, initial, offlineOpen, onGuide, onLanding } = props;
   const lang = useLang();
@@ -492,6 +515,7 @@ export function Konzept1Shell(props: ShellProps) {
   const [sub, setSub] = useState<"route" | "add" | "details" | null>(null);
   const recent = useRecent();
   const desktop = useDesktop();
+  useFeedbackBelowOfflineNote();
 
   useEffect(() => {
     const el = document.documentElement;
@@ -557,6 +581,17 @@ export function Konzept1Shell(props: ShellProps) {
         <OfflineNotice />
       </div>
       {/* Slot Pro-Chip auf der Karte (Inhalt/Metrik: miniHard, minihard/k1-pro). Bleibt sichtbar. */}
+      {!search && (desktop || !overlay) ? (
+        <a
+          href="/feedback"
+          className="k1-feedback-btn"
+          data-k1-feedback-btn
+          aria-label={k("feedback", lang)}
+        >
+          <MessageSquare className="size-4" aria-hidden />
+          <span>{k("feedback", lang)}</span>
+        </a>
+      ) : null}
       {desktop && detail ? (
         <DetailCard station={detail} sat onMore={() => (setPanel("detail"), setSub("details"))} />
       ) : null}

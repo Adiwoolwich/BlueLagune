@@ -362,3 +362,25 @@
 :root[data-k="1"] .k1-chip-wrap .k1-chip { border: 0; background: transparent; padding-right: 4px; }
 :root[data-k="1"] .k1-chip-x { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; color: var(--bl-text-muted); }
 :root[data-k="1"] .k1-chip-x:focus-visible { outline: 2px solid var(--bl-focus); outline-offset: -2px; }
+
+/* ===== BL-15: Gut sichtbarer Feedback-Button oben rechts auf der Karte (≥ 44 px, Kontrast ≥ 4,5:1, nur var(--bl-*)) ===== */
+:root[data-k="1"] .k1-feedback-btn {
+  position: absolute; z-index: 31; right: 12px;
+  top: max(calc(var(--bl-g-top-h) + 4px), var(--k1-feedback-top, 0px));
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; text-decoration: none;
+  color: var(--bl-text); background: var(--bl-surface);
+  border: 1px solid var(--bl-border); box-shadow: var(--bl-shadow-2);
+  transition: transform var(--bl-dur-fast) var(--bl-easing), border-color var(--bl-dur-fast) var(--bl-easing);
+}
+:root[data-k="1"] .k1-feedback-btn svg { color: var(--bl-accent); flex: 0 0 auto; }
+:root[data-k="1"] .k1-feedback-btn:hover { border-color: var(--bl-accent); }
+:root[data-k="1"] .k1-feedback-btn:active { transform: scale(0.98); }
+:root[data-k="1"] .k1-feedback-btn:focus-visible { outline: 2px solid var(--bl-focus); outline-offset: 2px; }
+@media (min-width: 1024px) {
+  :root[data-k="1"] .k1-feedback-btn { top: 16px; right: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-k="1"] .k1-feedback-btn { transition: none; }
+}

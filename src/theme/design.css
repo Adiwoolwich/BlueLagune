@@ -154,12 +154,22 @@
 :root[data-design] .bl-cl.bl-c2:hover { transform: scale(1.08); }
 
 /* Dein Standort: Van mit warmem Halo */
-:root[data-design] .bl-van-wrap { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }
-:root[data-design] .bl-van-halo {
-  position: absolute; inset: 2px; border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--bl-accent-warm) 35%, transparent), transparent 70%);
+.bl-van-wrap { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }
+.bl-van-halo {
+  position: absolute; inset: -4px; border-radius: 999px;
+  background: radial-gradient(circle, var(--bl-glow-active, rgb(255 181 71 / 0.65)) 0%, transparent 72%);
 }
-:root[data-design] .bl-van-rot { display: block; line-height: 0; transition: transform 200ms var(--bl-easing); filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.6)); }
+.bl-van-badge { position: relative; display: block; width: 44px; height: 44px; line-height: 0; filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.65)); }
+.bl-van-heading {
+  position: absolute; inset: -6px; border-radius: 999px; pointer-events: none;
+  transition: transform 200ms var(--bl-easing, ease-out);
+}
+.bl-van-heading::before {
+  content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-bottom: 7px solid var(--bl-accent-warm, #ffb547);
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.7));
+}
 
 /* Attribution: unauffällig unten, immer sichtbar; mobil als schmale Leiste unter dem Sheet */
 :root[data-design] .leaflet-control-attribution {
@@ -196,7 +206,7 @@
   :root[data-design] .bl-list-row > button,
   :root[data-design] .bl-chip,
   :root[data-design] [data-bl-rail] button,
-  :root[data-design] .bl-van-rot,
+  .bl-van-heading,
   :root[data-design] .bl-sheet-handle > span { transition: none !important; }
   :root[data-design] .bl-list-row > button:hover,
   :root[data-design] .bl-chip:hover,

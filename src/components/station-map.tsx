@@ -111,33 +111,25 @@ function pinIcon(color: string, selected: boolean) {
   return icon;
 }
 
-/** „Dein Standort“ in der neuen Optik: kleiner Camper-Van (eigenes SVG), Draufsicht, dreht mit der Richtung. */
-const VAN_SVG = `<svg viewBox="0 0 32 40" width="30" height="38" aria-hidden="true"><rect x="7" y="4" width="18" height="32" rx="6" fill="var(--bl-accent-warm,#ffb547)" stroke="#0b0f14" stroke-width="1.5"/><rect x="9.5" y="7" width="13" height="6" rx="2" fill="#0b0f14" opacity=".75"/><rect x="10" y="17" width="12" height="9" rx="2" fill="#ffffff" opacity=".9"/><rect x="10" y="29" width="12" height="4" rx="1.5" fill="#0b0f14" opacity=".55"/></svg>`;
+/** BL-18: Eigener Standort als klar erkennbares Alkoven-Wohnmobil-Symbol im Hochkontrast-Kartenbadge (Straße & Satellit). */
+export const CAMPER_SVG = `<svg viewBox="0 0 44 44" width="44" height="44" role="img" aria-label="Eigener Standort (Wohnmobil)" data-bl-camper-svg="1"><circle cx="22" cy="22" r="20" fill="#07171a" stroke="#ffffff" stroke-width="2.5"/><circle cx="22" cy="22" r="17.5" fill="none" stroke="#2dd4bf" stroke-width="1.5" opacity=".85"/><path d="M9 26V16.5C9 14.6 10.6 13 12.5 13H26.5C28 13 29 14 29 15.5V17.5H31.8C32.8 17.5 33.7 18.1 34.1 19L35.6 22.3C35.9 22.9 36 23.5 36 24.2V26C36 27.1 35.1 28 34 28H11C9.9 28 9 27.1 9 26Z" fill="#ffb547" stroke="#07171a" stroke-width="1.3" stroke-linejoin="round"/><rect x="11.5" y="16" width="5.5" height="4.5" rx="1.2" fill="#07171a"/><rect x="18.8" y="16" width="5.5" height="4.5" rx="1.2" fill="#07171a"/><path d="M27.2 18.5H31.6L33.2 22H27.2Z" fill="#e6f7f5" stroke="#07171a" stroke-width="1"/><path d="M10.5 23.6H34.5" stroke="#0d9488" stroke-width="1.6"/><circle cx="15" cy="28.5" r="3.4" fill="#07171a" stroke="#ffffff" stroke-width="1.4"/><circle cx="15" cy="28.5" r="1.2" fill="#e6f7f5"/><circle cx="30" cy="28.5" r="3.4" fill="#07171a" stroke="#ffffff" stroke-width="1.4"/><circle cx="30" cy="28.5" r="1.2" fill="#e6f7f5"/></svg>`;
 
 function locIcon(heading: number | null) {
-  const deg = heading == null ? 0 : Math.round(heading / 5) * 5;
-  const design = currentDesign() != null;
-  const key = `loc-${deg}-${design ? "d" : "o"}`;
+  const deg = heading == null ? null : Math.round(heading / 5) * 5;
+  const key = `loc-camper-${deg ?? "none"}`;
   const hit = iconCache.get(key);
   if (hit) return hit;
-  if (design) {
-    const vi = L.divIcon({
-      className: "bl-marker bl-van",
-      html: `<span class="bl-van-wrap" aria-hidden="true"><i class="bl-van-halo"></i><span class="bl-van-rot" style="transform:rotate(${deg}deg)">${VAN_SVG}</span></span>`,
-      iconSize: [44, 44],
-      iconAnchor: [22, 22],
-    });
-    iconCache.set(key, vi);
-    return vi;
-  }
-  const icon = L.divIcon({
-    className: "bl-marker",
-    html: `<span class="bl-loc" aria-hidden="true"><span class="bl-loc-rot" style="transform:rotate(${deg}deg)"><span class="bl-loc-chevron"></span><span class="bl-loc-dot"></span></span></span>`,
-    iconSize: [28, 36],
-    iconAnchor: [14, 20],
+  const arrow = deg == null
+    ? ""
+    : `<span class="bl-van-heading" style="transform:rotate(${deg}deg)" aria-hidden="true"></span>`;
+  const vi = L.divIcon({
+    className: "bl-marker bl-van",
+    html: `<span class="bl-van-wrap" data-bl-user-camper="1"><i class="bl-van-halo" aria-hidden="true"></i>${arrow}<span class="bl-van-badge">${CAMPER_SVG}</span></span>`,
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
   });
-  iconCache.set(key, icon);
-  return icon;
+  iconCache.set(key, vi);
+  return vi;
 }
 
 function clusterIcon(count: number) {
@@ -691,7 +683,7 @@ export function StationMap({
         />
       ) : null}
       {userPos ? (
-        <Marker position={[userPos.lat, userPos.lng]} icon={locIcon(heading)} zIndexOffset={800} />
+        <Marker position={[userPos.lat, userPos.lng]} icon={locIcon(heading)} title="Eigener Standort (Wohnmobil)" alt="Eigener Standort (Wohnmobil)" zIndexOffset={800} />
       ) : null}
       <ClusterLayer stations={stations} />
     </MapContainer>
