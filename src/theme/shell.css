@@ -365,7 +365,7 @@
 
 /* ===== BL-15: Gut sichtbarer Feedback-Button oben rechts auf der Karte (≥ 44 px, Kontrast ≥ 4,5:1, nur var(--bl-*)) ===== */
 :root[data-k="1"] .k1-feedback-btn {
-  position: absolute; z-index: 31; right: 12px;
+  position: absolute; z-index: 31; left: 12px; right: auto;
   top: max(calc(var(--bl-g-top-h) + 4px), var(--k1-feedback-top, 0px));
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 44px; padding: 0 14px; border-radius: 999px;
@@ -379,7 +379,7 @@
 :root[data-k="1"] .k1-feedback-btn:active { transform: scale(0.98); }
 :root[data-k="1"] .k1-feedback-btn:focus-visible { outline: 2px solid var(--bl-focus); outline-offset: 2px; }
 @media (min-width: 1024px) {
-  :root[data-k="1"] .k1-feedback-btn { top: 16px; right: 16px; }
+  :root[data-k="1"] .k1-feedback-btn { top: 16px; left: auto; right: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root[data-k="1"] .k1-feedback-btn { transition: none; }
