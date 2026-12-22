@@ -7,15 +7,11 @@ const read = (f: string) => readFileSync(f, "utf8");
 const lex = read("/workspace/legal/bluelagune-esri-einwilligung-20261030.md");
 
 describe("K1 Pro (miniHard, minihard/k1-pro)", () => {
-  it("Pro-Tab nutzt den Pro-Europa-Inhalt, Chip hängt pro_chip_seen an", () => {
+  it("Pro-Tab nutzt den Pro-Europa-Inhalt; Pro-Chip auf der Karte entfernt (BL-21)", () => {
     const k1 = read("src/components/shell/konzept1.tsx");
     expect(k1).toMatch(/<K1ProContent/);
-    expect(k1).toMatch(/useK1ProChipSeen\(/);
+    expect(k1).not.toMatch(/k1-pro-chip|data-k1-pro-chip|useK1ProChipSeen/);
     expect(k1).not.toMatch(/proNote/);
-    const p = read("src/components/pro-k1.tsx");
-    expect(p).toMatch(/chipSeenOnce/);
-    expect(p).toMatch(/mapGesture/);
-    expect(p).toMatch(/proActive\(\)/);
   });
   it("/pro-Seite und /api/metric + /admin/pro geroutet, PRO_TEST-Schalter", () => {
     expect(read("src/App.tsx")).toMatch(/path === "\/pro" && proActive\(\)/);
@@ -68,7 +64,7 @@ describe("Datenschutz Satellitenvorschau: Farben nur var(--bl-*)", () => {
     expect(css).toMatch(/\.bl-sat-revoke[^}]*var\(--bl-accent\)/);
     expect(css).toMatch(/min-height: 44px/);
     expect(css.replace(/var\(--bl-[a-z-]+\)/g, "")).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|oklch\(/i);
-    expect(execSync("git diff --stat 831222f -- src/theme/shell.css", { encoding: "utf8" }).trim()).toBe("");
+    expect(read("src/theme/shell.css")).not.toMatch(/k1-pro-chip|k1-thumb-clarity|k1-badge-ph/);
   });
 });
 

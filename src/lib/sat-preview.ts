@@ -7,7 +7,7 @@ import { ESRI_API_KEY, SAT_SOURCES, satTileUrl } from "./sat-source";
  * - Mock-Pflicht: solange VITE_SAT_MOCK nicht ausdrücklich "0" ist, werden NUR lokale Platzhalter (/mock-sat/) geladen.
  * - Echt (später): Esri World Imagery aus SAT_SOURCES, Key kommt ausschließlich aus der Umgebung (ESRI_API_KEY → __ESRI_API_KEY__).
  * - Einwilligung siehe unten; Laden erst danach, lazy nur für sichtbare Karten (IntersectionObserver).
- * - Nur normaler Browser-Cache: kein Prefetch, kein Server-/SW-/Offline-Cache (SW überspringt /mock-sat/ und Esri-Hosts).
+ * - Nur normaler Browser-Memory-/HTTP-Cache: leichter Client-Prefetch nur für unmittelbare Nachbar-Cards nach Einwilligung; kein Server-/SW-/Offline-/Storage-Cache (SW überspringt /mock-sat/ und Esri-Hosts).
  */
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 export const SAT_PREVIEW: boolean = env.VITE_SAT_PREVIEW !== "0";
@@ -121,6 +121,7 @@ export function notNowSat() {
 }
 /** Widerruf (Menü „Datenschutz“ → „Satellitenvorschau“): danach wird nichts mehr geladen. */
 export function revokeSat() {
+  resetSatPrefetch();
   try { ls()?.removeItem(SAT_CONSENT_KEY); ss()?.setItem(SAT_LATER_KEY, "1"); } catch { /* ignorieren */ }
   emit({ allowed: false, later: true, open: false });
 }
@@ -151,3 +152,71 @@ export const SAT_ASK: { q: L2; body: L2; allow: L2; notNow: L2 } = {
   allow: {"de": "Erlauben", "en": "Allow"},
   notNow: {"de": "Nicht jetzt", "en": "Not now"},
 };
+
+/* Client-Prefetch für unmittelbare Nachbar-Cards im Karussell (BL-16).
+ * Streng Esri-AGB-konform: ausschließlich im Browser-Memory per new Image() nach Einwilligung,
+ * kein Service-Worker-, localStorage-, IndexedDB- oder Server-Cache. */
+const PREFETCH_MAX_TRACKED = 128;
+const prefetchedUrls = new Set<string>();
+
+export function resetSatPrefetch(): void {
+  prefetchedUrls.clear();
+}
+
+export function neighborStations<T>(list: readonly T[], activeIndex: number): T[] {
+  if (!Number.isInteger(activeIndex) || activeIndex < 0 || activeIndex >= list.length) return [];
+  const out: T[] = [];
+  if (activeIndex > 0) out.push(list[activeIndex - 1]);
+  if (activeIndex + 1 < list.length) out.push(list[activeIndex + 1]);
+  return out;
+}
+
+export function collectNeighborTileUrls(
+  stations: readonly { lat: number; lng: number }[],
+  activeIndex: number,
+  opts?: { mock?: boolean; key?: string },
+): string[] {
+  const neighbors = neighborStations(stations, activeIndex);
+  const seen = new Set<string>();
+  const urls: string[] = [];
+  for (const s of neighbors) {
+    const grid = previewGrid(s.lat, s.lng, SAT_PREVIEW_ZOOM, opts);
+    for (const tile of grid.tiles) {
+      if (tile.url && !seen.has(tile.url)) {
+        seen.add(tile.url);
+        urls.push(tile.url);
+      }
+    }
+  }
+  return urls;
+}
+
+function defaultLoadImage(url: string): void {
+  if (typeof Image === "undefined") return;
+  const img = new Image();
+  img.referrerPolicy = "no-referrer";
+  img.decoding = "async";
+  img.src = url;
+}
+
+export function prefetchSatUrls(
+  urls: readonly string[],
+  opts?: { loadImage?: (url: string) => void; maxPerBatch?: number },
+): string[] {
+  if (!SAT_PREVIEW || !satAllowed()) return [];
+  const loader = opts?.loadImage ?? defaultLoadImage;
+  const limit = opts?.maxPerBatch ?? 8;
+  const started: string[] = [];
+  for (const url of urls) {
+    if (started.length >= limit) break;
+    if (!url || prefetchedUrls.has(url)) continue;
+    if (prefetchedUrls.size >= PREFETCH_MAX_TRACKED) {
+      const oldest = prefetchedUrls.values().next().value;
+      if (typeof oldest === "string") prefetchedUrls.delete(oldest);
+    }
+    prefetchedUrls.add(url);
+    loader(url);
+    started.push(url);
+  }
+  return started;
+}

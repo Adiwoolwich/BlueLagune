@@ -102,7 +102,7 @@ export function withSecurityHeaders(
   });
 }
 
-const NOT_FOUND_HTML = `<!doctype html>
+export const NOT_FOUND_HTML = `<!doctype html>
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
@@ -116,7 +116,7 @@ const NOT_FOUND_HTML = `<!doctype html>
     main { max-width: 28rem; text-align: center; }
     h1 { font-size: 1.5rem; margin: 0 0 0.75rem; }
     p { margin: 0 0 1.25rem; line-height: 1.5; opacity: 0.85; }
-    a { display: inline-block; padding: 0.65rem 1.25rem; border-radius: 999px; background: #0369a1; color: #fff; text-decoration: none; font-weight: 600; }
+    a { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 44px; padding: 0.65rem 1.25rem; border-radius: 999px; background: #0369a1; color: #fff; text-decoration: none; font-weight: 600; }
     a:hover, a:focus-visible { background: #075985; }
   </style>
 </head>

@@ -276,11 +276,10 @@
   background: var(--bl-surface-glass) !important; color: var(--bl-text) !important; border: 1px solid var(--bl-border); box-shadow: var(--bl-shadow-2) !important; }
 :root[data-k="1"] .k1-layers { padding: 10px; border-radius: var(--bl-radius-sheet); background: var(--bl-surface-glass); color: var(--bl-text); border: 1px solid var(--bl-border); box-shadow: var(--bl-shadow-2);
   animation: bl-g-up var(--bl-dur-ui) var(--bl-easing) both; display: flex; flex-direction: column; gap: 6px; }
-:root[data-k="1"] .k1-layer-tiles { display: grid; grid-template-columns: repeat(3, 76px); gap: 8px; }
+:root[data-k="1"] .k1-layer-tiles { display: grid; grid-template-columns: repeat(2, minmax(88px, 1fr)); gap: 8px; }
 :root[data-k="1"] .k1-layer { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; min-height: 44px; }
 :root[data-k="1"] .k1-layer-thumb { width: 64px; height: 52px; border-radius: 12px; display: grid; place-items: center; border: 2px solid var(--bl-border); background: var(--bl-chip-bg); }
 :root[data-k="1"] .k1-thumb-sat { background: color-mix(in srgb, var(--bl-accent) 25%, var(--bl-bg)); }
-:root[data-k="1"] .k1-thumb-clarity { background: color-mix(in srgb, var(--bl-accent-warm) 22%, var(--bl-bg)); }
 :root[data-k="1"] .k1-layer[aria-pressed="true"] .k1-layer-thumb { border-color: var(--bl-accent); box-shadow: 0 0 14px var(--bl-glow); }
 :root[data-k="1"] .k1-toast { position: absolute; right: 60px; bottom: 0; white-space: nowrap; padding: 8px 12px; border-radius: 999px; font-size: 13px; background: var(--bl-surface-glass); color: var(--bl-text); }
 :root[data-k="1"] .k1-sheet { position: absolute; z-index: 36; left: 0; right: 0; top: calc(var(--bl-g-top-h, 76px) - 4px); bottom: calc(var(--bl-attr-h) + var(--k1-tab-h));
@@ -318,18 +317,8 @@
 :root[data-k="1"] .k1-ask { position: absolute; z-index: 37; left: 10px; right: 10px; bottom: calc(var(--bl-attr-h) + var(--k1-tab-h) + var(--bl-g-car-h) + 8px); }
 :root[data-k="1"] .k1-ask-float { z-index: 50; }
 :root[data-k="1"] :is(.k1-tab, .k1-tile, .k1-row, .k1-mini, .k1-tool, .k1-layer, .k1-search-main, .k1-filter-btn, .k1-quick-btn, .k1-seg button):focus-visible { outline: 2px solid var(--bl-focus); outline-offset: 2px; }
-/* Klarheit: schärfere Satellitenbilder (Kontrast/Sättigung) – Näherung ohne eigene Quelle, sat-source.ts unverändert */
-:root[data-k="1"][data-clarity="1"] main :is(.leaflet-tile-pane, canvas) { filter: contrast(1.12) saturate(1.18) brightness(1.03); }
 :root[data-k="1"] { --bl-g-car-h: 268px; --bl-g-top-h: calc(max(10px, env(safe-area-inset-top)) + 56px + 14px); }
 .bl-sat-pin, .bl-sat-attr { pointer-events: none; }
-
-/* ===== Konzept 1 Ausbau: Pro-Chip-Slot (Inhalt miniHard) ===== */
-:root[data-k="1"] .k1-pro-chip { position: absolute; z-index: 31; right: 12px; top: calc(var(--bl-g-top-h) + 2px); display: inline-flex; align-items: center; gap: 6px;
-  min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--bl-text);
-  background: var(--bl-surface-glass); border: 1px solid var(--bl-border); box-shadow: var(--bl-shadow-2), 0 0 14px var(--bl-glow);
-  -webkit-backdrop-filter: blur(var(--bl-blur)); backdrop-filter: blur(var(--bl-blur)); }
-:root[data-k="1"] .k1-pro-chip svg { color: var(--bl-accent-warm); }
-:root[data-k="1"] .k1-pro-chip:focus-visible { outline: 2px solid var(--bl-focus); outline-offset: 2px; }
 
 /* ===== Konzept 1 Desktop ≥ 1024 px: Panel links (Suche, Tabs als Navigation, Inhalt), Karte rechts ===== */
 @media (min-width: 1024px) {
@@ -348,7 +337,6 @@
   :root[data-k="1"] .k1-sheet-search { top: 0; z-index: 45; background: var(--bl-surface); padding-top: 14px; }
   :root[data-k="1"] .k1-sheet-sm { top: calc(14px + 56px + 10px + var(--k1-tab-h)); }
   :root[data-k="1"] .k1-tools { right: 16px; bottom: calc(var(--bl-attr-h) + 24px); }
-  :root[data-k="1"] .k1-pro-chip { top: 16px; right: 16px; }
   :root[data-k="1"] .k1-ask { left: calc(var(--k1-panel-w) + 16px); right: auto; width: 380px; bottom: calc(var(--bl-attr-h) + 16px); }
   :root[data-k="1"] .leaflet-top.leaflet-left { left: 0; }
 }
@@ -369,11 +357,47 @@
 :root[data-k="1"] .k1-tile-sub { font-size: 12px; font-weight: 500; color: var(--bl-text-muted); }
 :root[data-k="1"] :is(.k1-chip, .k1-link):focus-visible { outline: 2px solid var(--bl-focus); outline-offset: 2px; }
 
-/* ===== Konzept 1 P3: Klarheit sichtbar als Platzhalter (sat-source.ts unverändert) ===== */
-:root[data-k="1"] .k1-badge-ph { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; border: 1px dashed var(--bl-accent-warm); color: var(--bl-accent-warm); }
-:root[data-k="1"] .k1-layer-tiles + .k1-ph-note, :root[data-k="1"] .k1-ph-note { max-width: 252px; padding: 6px 8px; border-radius: 10px; border: 1px dashed var(--bl-accent-warm); }
 /* P4: X je Verlaufseintrag (Tippziel ≥ 44 px) */
 :root[data-k="1"] .k1-chip-wrap { display: inline-flex; align-items: center; border-radius: 999px; background: var(--bl-chip-bg); border: 1px solid var(--bl-border); }
 :root[data-k="1"] .k1-chip-wrap .k1-chip { border: 0; background: transparent; padding-right: 4px; }
 :root[data-k="1"] .k1-chip-x { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; color: var(--bl-text-muted); }
 :root[data-k="1"] .k1-chip-x:focus-visible { outline: 2px solid var(--bl-focus); outline-offset: -2px; }
+
+/* ===== BL-15: Gut sichtbarer Feedback-Button oben rechts auf der Karte (≥ 44 px, Kontrast ≥ 4,5:1, nur var(--bl-*)) ===== */
+:root[data-k="1"] .k1-feedback-btn {
+  position: absolute; z-index: 31; left: calc(12px + env(safe-area-inset-left, 0px)); right: auto;
+  top: max(calc(var(--bl-g-top-h) + 4px), var(--k1-feedback-top, 0px));
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; text-decoration: none;
+  color: var(--bl-text); background: var(--bl-surface);
+  border: 1px solid var(--bl-border); box-shadow: var(--bl-shadow-2);
+  transition: transform var(--bl-dur-fast) var(--bl-easing), border-color var(--bl-dur-fast) var(--bl-easing);
+}
+:root[data-k="1"] .k1-feedback-btn svg { color: var(--bl-accent); flex: 0 0 auto; }
+:root[data-k="1"] .k1-feedback-btn:hover { border-color: var(--bl-accent); }
+:root[data-k="1"] .k1-feedback-btn:active { transform: scale(0.98); }
+:root[data-k="1"] .k1-feedback-btn:focus-visible { outline: 2px solid var(--bl-focus); outline-offset: 2px; }
+@media (min-width: 1024px) {
+  :root[data-k="1"] .k1-feedback-btn { top: 16px; left: auto; right: 16px; }
+}
+/* Cringe 7ae495c SOLL-1/3: Querformat (niedrige Höhe) – Werkzeugleiste oben rechts im Viewport halten,
+   Feedback links daneben (nicht über der Card-Spalte links), Safe-Area rechts beachten. */
+@media (max-width: 1023px) and (max-height: 520px) {
+  :root[data-k="1"] .k1-tools { top: max(calc(var(--bl-g-top-h) + 4px), var(--k1-feedback-top, 0px)); bottom: auto; right: calc(12px + env(safe-area-inset-right, 0px)); }
+  :root[data-k="1"] .k1-feedback-btn { top: max(calc(var(--bl-g-top-h) + 4px), var(--k1-feedback-top, 0px)); left: auto; right: calc(12px + env(safe-area-inset-right, 0px) + 58px); }
+  /* Cringe 379b0d2 SOLL-B: Ebenen-Menü als Overlay links neben Leiste und Feedback-Button (Feedback ≈ 113 px) – kein Spaltenfluss. */
+  /* Cringe d1b9a43 SOLL-1: Offline-Hinweis rechts neben der Stations-Card (16 + 380 + 12 px), innerhalb der rechten Safe-Area. */
+  /* Cringe df82524: leerer Karussell-Bereich rechts der Card fängt keine Treffer über dem Offline-Hinweis ab (Cards bleiben bedienbar); kein z-index auf .k1-top, sonst liegt die Griff-Pille unter der Suche. */
+  :root[data-k="1"] .bl-g-carousel { pointer-events: none; }
+  :root[data-k="1"] .bl-g-carousel > * { pointer-events: auto; }
+  :root[data-k="1"] .k1-top [data-bl-offline-note] { position: absolute !important; top: calc(max(10px, env(safe-area-inset-top)) + 64px); left: 408px; right: calc(12px + env(safe-area-inset-right, 0px)); max-width: none !important; margin: 0 !important; }
+  :root[data-k="1"] .k1-tools > .k1-layers { position: absolute; top: 0; right: calc(100% + 10px + 113px + 10px); }
+}
+/* Cringe 379b0d2 KANN-C: Desktop – Offline-Hinweis rechts neben der Seitenleiste statt unter der Tab-Leiste. */
+@media (min-width: 1024px) {
+  :root[data-k="1"] .k1-top [data-bl-offline-note] { position: absolute !important; top: 14px; left: calc(100% + 16px); right: auto; width: max-content; max-width: min(448px, calc(100vw - var(--k1-panel-w) - 180px)) !important; margin: 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-k="1"] .k1-feedback-btn { transition: none; }
+}

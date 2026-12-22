@@ -7,7 +7,7 @@ export const LEGAL = {
   zip: "",
   city: "",
   country: "Deutschland",
-  email: "kontakt@blue-lagune.com",
+  email: "adiwolf86@mail.grokbot.com",
   phone: "",
 };
 

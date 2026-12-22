@@ -1,6 +1,7 @@
 import { EmailMessage } from "cloudflare:email";
 import { VisitorStore, handleAdmin, type KV } from "./worker/visitors";
 import { MetricStore, handleMetric, handleMetricAdmin } from "./worker/metrics";
+import { buildSitemapXml } from "./worker/seo";
 import { isSpaRoute, notFoundResponse, serveAssetOrSpa, withSecurityHeaders, wwwRedirect } from "./worker/http";
 
 /**
@@ -146,33 +147,9 @@ async function countVisit(env: Env, ip: string | null): Promise<void> {
   await stub.fetch("https://visitors/visit", { method: "POST", body: ip ?? "" });
 }
 
-const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://blue-lagune.com/</loc>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://blue-lagune.com/feedback</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://blue-lagune.com/impressum</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://blue-lagune.com/datenschutz</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-</urlset>
-`;
 
 
-const FEEDBACK_TO = "woolwichvcc@gmail.com";
+const FEEDBACK_TO = "adiwolf86@mail.grokbot.com";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function corsHeaders(): Record<string, string> {
@@ -311,7 +288,7 @@ export default {
 
     if (url.pathname === "/sitemap.xml") {
       return withSecurityHeaders(
-        new Response(SITEMAP_XML.trim() + "\n", {
+        new Response(buildSitemapXml(), {
           status: 200,
           headers: {
             "Content-Type": "application/xml; charset=utf-8",
