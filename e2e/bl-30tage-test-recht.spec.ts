@@ -89,6 +89,7 @@ for (const lang of LANGS) {
         await expect(cf).toContainText("SCC");
 
         // Kontaktformular
+        await expect(page.locator("#kontaktformular")).toBeVisible();
         const contact = page.locator("[data-bl-privacy-contact]");
         await expect(contact).toContainText(lang === "de" ? "Art. 6 Abs. 1 lit. b" : "Art. 6(1)(b)");
         await expect(contact).toContainText(lang === "de" ? "gelöscht" : "deleted");

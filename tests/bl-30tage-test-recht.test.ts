@@ -44,10 +44,10 @@ describe("BlueLagune 30-Tage-Test Recht: Pro-Text (§ 5 UWG, DE & EN)", () => {
       ...PRO_TEXT.en.faq.flat(),
     ].join(" ");
 
-    expect(joinedDe).not.toMatch(/Geplants*[–-]s*Europa-Karte/i);
-    expect(joinedDe).not.toMatch(/Geplants*[–-]s*Frankreich-Karte/i);
-    expect(joinedEn).not.toMatch(/Planneds*[–-]s*Europe map/i);
-    expect(joinedEn).not.toMatch(/Planneds*[–-]s*France map/i);
+    expect(joinedDe).not.toMatch(/Geplant\s*[–-]\s*Europa-Karte/i);
+    expect(joinedDe).not.toMatch(/Geplant\s*[–-]\s*Frankreich-Karte/i);
+    expect(joinedEn).not.toMatch(/Planned\s*[–-]\s*Europe map/i);
+    expect(joinedEn).not.toMatch(/Planned\s*[–-]\s*France map/i);
 
     expect(joinedDe).toContain("15 Länder");
     expect(joinedDe).toContain("12.721");

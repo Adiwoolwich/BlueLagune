@@ -35,6 +35,8 @@ describe("Testseite Pro Europa (Fake Door, ohne Zahlung, ohne Daten, ohne Tracki
   it("Test hat festes Enddatum und Schalter", () => {
     expect(PRO_TEST.enabled).toBe(true);
     expect(PRO_TEST.endDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(PRO_TEST.endDate).toBe("2027-01-21");
+    expect(proActive(new Date("2026-12-22T12:00:00+01:00"))).toBe(true);
     expect(proActive(new Date("2026-10-30T12:00:00+01:00"))).toBe(true);
     expect(proActive(new Date(PRO_TEST.endDate + "T23:59:59+01:00"))).toBe(true);
     expect(proActive(new Date("2027-02-01T00:00:00+01:00"))).toBe(false);
