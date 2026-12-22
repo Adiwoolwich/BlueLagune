@@ -95,5 +95,8 @@ for (const [w, h] of [[360, 800], [390, 844], [402, 874], [874, 402], [1280, 800
     expect(m.sh, "404 @" + w + "×" + h + ": scrollHeight " + m.sh + " > innerHeight " + m.ih + " (body braucht box-sizing: border-box)").toBeLessThanOrEqual(m.ih);
     expect(m.sy).toBe(0);
     expect(m.sw).toBeLessThanOrEqual(m.iw);
+    const btn = (await page.locator("a", { hasText: "Zurück zur Karte" }).boundingBox())!;
+    console.log("404-Knopf @" + w + "x" + h + ": " + btn.height + " px");
+    expect(btn.height, "404-Knopf @" + w + "×" + h + ": Höhe " + btn.height + " < 44 px").toBeGreaterThanOrEqual(44);
   });
 }
