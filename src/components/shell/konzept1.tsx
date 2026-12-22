@@ -86,7 +86,7 @@ const GROUPS: { title: keyof typeof K; items: { key: keyof Filters; label: Param
   { title: "gEquip", items: [{ key: "cassette", label: "chipCassette" }, { key: "greywater", label: "chipGrey" }, { key: "freshwater", label: "chipFresh" }, { key: "hose", label: "chipHose" }, { key: "camperclean", label: "chipCc" }] },
   { title: "gTime", items: [{ key: "openNow", label: "chipOpen" }, { key: "h24", label: "chip24" }] },
   { title: "gCost", items: [{ key: "feeFree", label: "chipFree" }, { key: "feePaid", label: "chipPaid" }, { key: "feeGuest", label: "chipGuest" }] },
-  { title: "gPlace", items: [{ key: "countryDe", label: "chipDe" }, { key: "countryNl", label: "chipNl" }, { key: "countryFr", label: "chipFr" }, { key: "countryAt", label: "chipAt" }, { key: "countryCh", label: "chipCh" }, { key: "countryEs", label: "chipEs" }, { key: "countryIt", label: "chipIt" }, { key: "campsite", label: "chipCamp" }, { key: "confirmed", label: "chipOk" }] },
+  { title: "gPlace", items: [{ key: "countryDe", label: "chipDe" }, { key: "countryNl", label: "chipNl" }, { key: "countryFr", label: "chipFr" }, { key: "countryAt", label: "chipAt" }, { key: "countryCh", label: "chipCh" }, { key: "countryEs", label: "chipEs" }, { key: "countryIt", label: "chipIt" }, { key: "countryNo", label: "chipNo" }, { key: "countrySe", label: "chipSe" }, { key: "countryDk", label: "chipDk" }, { key: "countryBe", label: "chipBe" }, { key: "campsite", label: "chipCamp" }, { key: "confirmed", label: "chipOk" }] },
 ];
 const RADII = [0, 5, 10, 20, 50, 100];
 

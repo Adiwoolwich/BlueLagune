@@ -738,6 +738,10 @@ export function countryLabel(code: string): string {
     ch: "countryCH",
     es: "countryES",
     it: "countryIT",
+    no: "countryNO",
+    se: "countrySE",
+    dk: "countryDK",
+    be: "countryBE",
   };
   const key = map[code.toLowerCase()];
   return key ? t(key) : code.toUpperCase();

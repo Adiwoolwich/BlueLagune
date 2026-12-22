@@ -344,6 +344,7 @@ export function DetailCard({ station, onMore, inline, sat }: { station: Station;
   return (
     <section className={cn("bl-g-detail", inline && "bl-g-detail-inline")} data-bl-detail aria-label={station.name}>
       {sat && hasPreciseCoords(station) ? <SatPreview lat={station.lat} lng={station.lng} height={128} /> : null}
+      <div className="bl-g-detail-info">
       <div className="bl-g-detail-head">
         <div className="min-w-0">
           <p className="bl-g-kicker">{typeLabel(station.type)}</p>
@@ -375,6 +376,8 @@ export function DetailCard({ station, onMore, inline, sat }: { station: Station;
         <StatusBadge station={station} report={reports[station.id]} />
         <Badges s={station} />
       </div>
+      </div>
+      <div className="bl-g-detail-cta">
       <GoogleMapsButton lat={station.lat} lng={station.lng} label={station.name} address={station.address} city={station.city} postalCode={station.postalCode} />
       {reporting ? (
         <div className="bl-g-two">
@@ -394,6 +397,7 @@ export function DetailCard({ station, onMore, inline, sat }: { station: Station;
       {msg ? <p role="status" className="bl-g-msg">{msg}</p> : null}
       {serverReports[station.id]?.note ? <p className="bl-g-card-sub">„{serverReports[station.id]?.note}“</p> : null}
       <button type="button" className="bl-g-link" onClick={onMore}>{tx("more", lang)}</button>
+      </div>
     </section>
   );
 }
