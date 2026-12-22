@@ -203,4 +203,87 @@ test.describe("BL-14: EU-Paket Welle 2 (NO, SE, DK, BE) — Offline-Smoke & Regr
       await expect(detail).toHaveCount(0);
     });
   }
+
+  for (const scheme of ["light", "dark"] as const) {
+    test(`S4 Querformat 874x402 (${scheme}): Detailkarte oberhalb Tabbar, Hauptinfos & Aktionen ohne Scrollen voll sichtbar`, async ({ page }) => {
+      await setupOfflineRoutes(page);
+      await page.setViewportSize({ width: 874, height: 402 });
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      await page.goto("/?c=49.841574,5.010302&z=11&id=osm-be-n10050619481");
+      await page.locator(".leaflet-container").waitFor({ timeout: 15000 });
+
+      const detail = page.locator("[data-bl-detail]");
+      await expect(detail).toBeVisible({ timeout: 10000 });
+      await expect(detail).toContainText("Entsorgungsstation (BE)");
+
+      const tabbar = page.locator("[data-k1-tabbar]");
+      await expect(tabbar).toBeVisible();
+
+      if (process.env.BL_S4_SHOT_DIR) {
+        await page.screenshot({ path: `${process.env.BL_S4_SHOT_DIR}/s4-be-${scheme}.png` });
+      }
+
+      // 0 px horizontaler Overflow
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow, `S4 overflow (${scheme})`).toBeLessThanOrEqual(0);
+
+      // Detailkarte endet sauber oberhalb der Tabbar (0 px Überlappung)
+      const detailBox = (await detail.boundingBox())!;
+      const tabBox = (await tabbar.boundingBox())!;
+      expect(detailBox, "detail boundingBox").not.toBeNull();
+      expect(tabBox, "tabbar boundingBox").not.toBeNull();
+      expect(
+        detailBox.y + detailBox.height,
+        `Detailkarte bottom (${Math.round(detailBox.y + detailBox.height)}) muss <= Tabbar top (${Math.round(tabBox.y)}) sein`,
+      ).toBeLessThanOrEqual(tabBox.y + 0.5);
+
+      // Kein vertikales Abschneiden in der Detailkarte (ohne Scrollen alles sichtbar)
+      const scrollCheck = await detail.evaluate((el) => ({
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+      }));
+      expect(
+        scrollCheck.scrollHeight,
+        `Detailkarte schneidet Inhalt ab (scrollHeight ${scrollCheck.scrollHeight} > clientHeight ${scrollCheck.clientHeight})`,
+      ).toBeLessThanOrEqual(scrollCheck.clientHeight + 2);
+
+      // Hauptinfos (Titel, Badges) & Aktions-Buttons (Route, Teilen, Melden, Alle Details) im Viewport oberhalb Tabbar voll sichtbar
+      const items = [
+        { name: "Titel", loc: detail.locator(".bl-g-title") },
+        { name: "Badge-Row", loc: detail.locator(".bl-g-badge-row") },
+        { name: "Route-Button", loc: detail.locator(".shadow-btn") },
+        { name: "Teilen-Button", loc: detail.getByRole("button", { name: "Teilen" }) },
+        { name: "Melden-Button", loc: detail.getByRole("button", { name: "Melden" }) },
+        { name: "Alle-Details-Button", loc: detail.getByRole("button", { name: "Alle Details" }) },
+      ];
+      for (const item of items) {
+        await expect(item.loc, item.name).toBeVisible();
+        const box = (await item.loc.boundingBox())!;
+        expect(box, `${item.name} box`).not.toBeNull();
+        expect(
+          box.y + box.height,
+          `${item.name} bottom (${Math.round(box.y + box.height)}) muss <= Detail-Unterkante (${Math.round(detailBox.y + detailBox.height)}) und <= Tabbar top (${Math.round(tabBox.y)}) sein`,
+        ).toBeLessThanOrEqual(Math.min(detailBox.y + detailBox.height, tabBox.y) + 1);
+        expect(box.y, `${item.name} top >= 0`).toBeGreaterThanOrEqual(0);
+      }
+
+      // Aktions-Buttons >= 44 px Höhe
+      for (const btn of [
+        detail.getByRole("button", { name: "Schließen" }),
+        detail.locator(".shadow-btn"),
+        detail.getByRole("button", { name: "Teilen" }),
+        detail.getByRole("button", { name: "Melden" }),
+        detail.getByRole("button", { name: "Alle Details" }),
+      ]) {
+        const b = (await btn.boundingBox())!;
+        expect(b.height).toBeGreaterThanOrEqual(44);
+      }
+
+      // Escape schließt auch im Querformat sauber
+      await page.keyboard.press("Escape");
+      await expect(detail).toHaveCount(0);
+    });
+  }
 });

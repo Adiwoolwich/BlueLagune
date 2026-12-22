@@ -139,6 +139,7 @@
   box-shadow: var(--bl-shadow-2); animation: bl-g-up var(--bl-dur-ui) var(--bl-spring, var(--bl-easing)) both;
 }
 :root[data-shell="g"] .bl-g-detail-inline { position: static; max-height: none; flex: 1; min-height: 0; border: 0; box-shadow: none; background: transparent; padding: 6px 2px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-shell="g"] .bl-g-detail-info, :root[data-shell="g"] .bl-g-detail-cta { display: contents; }
 :root[data-shell="g"] .bl-g-detail-head { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
 :root[data-shell="g"] .bl-g-detail-actions { display: flex; gap: 8px; flex: none; }
 :root[data-shell="g"] .bl-g-kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bl-text-muted); }
@@ -393,6 +394,36 @@
   :root[data-k="1"] .bl-g-carousel > * { pointer-events: auto; }
   :root[data-k="1"] .k1-top [data-bl-offline-note] { position: absolute !important; top: calc(max(10px, env(safe-area-inset-top)) + 64px); left: 408px; right: calc(12px + env(safe-area-inset-right, 0px)); max-width: none !important; margin: 0 !important; }
   :root[data-k="1"] .k1-tools > .k1-layers { position: absolute; top: 0; right: calc(100% + 10px + 113px + 10px); }
+  /* BL-14 KANN-1 (S4 Querformat 874x402): Detailkarte kompakt zweispaltig sauber oberhalb der Tabbar ohne Abschneiden/Scrollen. */
+  :root[data-k="1"] .bl-g-detail:not(.bl-g-detail-inline) {
+    left: max(8px, env(safe-area-inset-left, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+    bottom: calc(var(--bl-attr-h) + var(--k1-tab-h) + 6px);
+    max-height: calc(100dvh - var(--bl-attr-h) - var(--k1-tab-h) - max(10px, env(safe-area-inset-top, 0px)) - 68px);
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 6px;
+    align-items: start;
+    padding: 10px 14px;
+  }
+  :root[data-k="1"] .bl-g-detail:not(.bl-g-detail-inline) > :not(.bl-g-detail-info):not(.bl-g-detail-cta) { display: none; }
+  :root[data-k="1"] .bl-g-detail:not(.bl-g-detail-inline) .bl-g-detail-info,
+  :root[data-k="1"] .bl-g-detail:not(.bl-g-detail-inline) .bl-g-detail-cta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  :root[data-k="1"] .bl-g-detail:not(.bl-g-detail-inline) .bl-g-title { font-size: 22px; line-height: 1.08; margin: 1px 0 2px; }
+  :root[data-k="1"] .bl-g-detail:not(.bl-g-detail-inline) .bl-g-stats { gap: 8px; }
+  :root[data-k="1"] .bl-g-detail:not(.bl-g-detail-inline) .bl-g-stats > div { padding: 6px 10px; border-radius: 12px; }
+  :root[data-k="1"] .bl-g-detail:not(.bl-g-detail-inline) .bl-g-num-lg { font-size: 22px; }
+  :root[data-k="1"] .bl-g-detail:not(.bl-g-detail-inline) .bl-g-stat-label { font-size: 11px; margin-top: 1px; }
+  :root[data-k="1"] .bl-g-detail:not(.bl-g-detail-inline) .shadow-btn { height: 44px; font-size: 15px; }
+  :root[data-k="1"] .bl-g-detail:not(.bl-g-detail-inline) .bl-g-two { gap: 8px; }
+  :root[data-k="1"] .bl-g-detail:not(.bl-g-detail-inline) .bl-g-btn { height: 44px; font-size: 14px; }
+  :root[data-k="1"] .bl-g-detail:not(.bl-g-detail-inline) .bl-g-link { height: 44px; font-size: 13.5px; }
 }
 /* Cringe 379b0d2 KANN-C: Desktop – Offline-Hinweis rechts neben der Seitenleiste statt unter der Tab-Leiste. */
 @media (min-width: 1024px) {
