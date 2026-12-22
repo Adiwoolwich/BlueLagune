@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { SAT_LATER_KEY, revokeSat, useSatConsent } from "@/lib/sat-preview";
 import { LEGAL_TOKEN_CSS } from "@/theme/legal-tokens";
 import "@/theme/legal-sat.css";
-import { LEGAL, hasCompleteImprint } from "@/lib/legal";
+import { LEGAL, hasCompleteImprint, legalCountry } from "@/lib/legal";
 import { SiteFooter } from "@/components/site-footer";
 import { t, useLang } from "@/lib/i18n";
 
@@ -28,7 +28,7 @@ function Shell({ title, kicker, children }: { title: string; kicker: string; chi
 }
 
 export function ImpressumPage() {
-  useLang();
+  const lang = useLang();
   const odr = t("imprintOdrP", { url: "https://ec.europa.eu/consumers/odr" });
   const [odrBefore, odrAfter] = odr.split("https://ec.europa.eu/consumers/odr");
   const osmUrl = "https://www.openstreetmap.org/copyright";
@@ -45,15 +45,37 @@ export function ImpressumPage() {
           <br />
           {LEGAL.zip} {LEGAL.city}
           <br />
-          {LEGAL.country}
+          {legalCountry(lang)}
         </p>
       ) : (
         <p>{t("imprintFallback")}</p>
       )}
       <h2>{t("imprintContact")}</h2>
-      <p>
-        E-Mail: <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>
-      </p>
+      <div className="space-y-2" data-bl-imprint-contact>
+        <p>
+          E-Mail:{" "}
+          <a href={`mailto:${LEGAL.email}`} className="inline-flex min-h-11 items-center underline underline-offset-2">
+            {LEGAL.email}
+          </a>
+        </p>
+        {LEGAL.phone ? (
+          <p>
+            Tel.: <a href={`tel:${LEGAL.phone}`}>{LEGAL.phone}</a>
+          </p>
+        ) : null}
+        <p>
+          {t("imprintContactFormLabel")}{" "}
+          <a
+            href={LEGAL.contactFormPath}
+            data-bl-imprint-contact-form
+            className="inline-flex min-h-11 items-center underline underline-offset-2"
+          >
+            {t("imprintContactFormLink")}
+          </a>
+          <br />
+          <span className="text-xs text-muted">{t("imprintContactFormNote")}</span>
+        </p>
+      </div>
       <h2>{t("imprintResponsible")}</h2>
       <p>{t("imprintResponsibleP", { name: LEGAL.operatorName || t("imprintOperator") })}</p>
       <h2>{t("imprintLiability")}</h2>
@@ -131,16 +153,33 @@ function SatPreviewPrivacy() {
 }
 
 export function DatenschutzPage() {
-  useLang();
+  const lang = useLang();
   return (
     <Shell kicker={t("legalKicker")} title={t("privacyTitle")}>
-      <p>
-        {t("privacyP1")} (<a href="/impressum">{t("imprintTitle")}</a>).
-      </p>
+      <h2>{t("privacyControllerTitle")}</h2>
+      <div className="space-y-1" data-bl-privacy-controller>
+        <p>{t("privacyP1")}</p>
+        <p>
+          {LEGAL.operatorName}
+          <br />
+          {LEGAL.street}
+          <br />
+          {LEGAL.zip} {LEGAL.city}
+          <br />
+          {legalCountry(lang)}
+          <br />
+          E-Mail:{" "}
+          <a href={`mailto:${LEGAL.email}`} className="inline-flex min-h-11 items-center underline underline-offset-2">
+            {LEGAL.email}
+          </a>{" "}
+          (<a href="/impressum" className="inline-flex min-h-11 items-center underline underline-offset-2">{t("imprintTitle")}</a>)
+        </p>
+      </div>
       <h2>{t("privacyWhich")}</h2>
-      <ul className="list-disc space-y-1 pl-5">
+      <ul className="list-disc space-y-2 pl-5">
         <li>
-          <strong className="text-fg">{t("privacyMap")}</strong> {t("privacyMapP")} <a href="#satellitenvorschau">{useLang() === "de" ? "→ Satellitenvorschau" : "→ Satellite preview"}</a>
+          <strong className="text-fg">{t("privacyMap")}</strong> {t("privacyMapP")}{" "}
+          <a href="#satellitenvorschau">{lang === "de" ? "→ Satellitenvorschau" : "→ Satellite preview"}</a>
         </li>
         <li>
           <strong className="text-fg">{t("privacyLoc")}</strong> {t("privacyLocP")}
@@ -148,7 +187,7 @@ export function DatenschutzPage() {
         <li>
           <strong className="text-fg">{t("privacyLs")}</strong> {t("privacyLsP")}
         </li>
-        <li>
+        <li data-bl-privacy-cloudflare>
           <strong className="text-fg">{t("privacyHost")}</strong> {t("privacyHostP")}
         </li>
         <li data-bl-privacy-visit>{t("privacyVisitP")}</li>
@@ -160,13 +199,23 @@ export function DatenschutzPage() {
           <strong className="text-fg">{t("privacyGeo")}</strong> {t("privacyGeoP")}
         </li>
       </ul>
+      <section id="kontaktformular" aria-labelledby="kontaktformular-h" data-bl-privacy-contact>
+        <h2 id="kontaktformular-h">{t("privacyContactTitle")}</h2>
+        <p>{t("privacyContactP")}</p>
+      </section>
       <SatPreviewPrivacy />
       <h2>{t("privacyLaw")}</h2>
       <p>{t("privacyLawP")}</p>
-      <h2>{t("privacyRights")}</h2>
-      <p>
-        {t("privacyRightsP")} <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.
-      </p>
+      <section data-bl-privacy-rights>
+        <h2>{t("privacyRights")}</h2>
+        <p>
+          {t("privacyRightsP")}{" "}
+          <a href={`mailto:${LEGAL.email}`} className="inline-flex min-h-11 items-center underline underline-offset-2">
+            {LEGAL.email}
+          </a>
+          .
+        </p>
+      </section>
       <h2>{t("privacyCookies")}</h2>
       <p>{t("privacyCookiesP")}</p>
     </Shell>

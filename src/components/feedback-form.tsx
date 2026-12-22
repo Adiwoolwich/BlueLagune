@@ -119,6 +119,13 @@ export function FeedbackPage() {
                 className="rounded-xl bg-surface px-3 py-3 ring-1 ring-border outline-none focus:ring-primary"
               />
             </label>
+            <p className="text-xs leading-relaxed text-muted">
+              {t("fbPrivacyHint")}{" "}
+              <a href="/datenschutz#kontaktformular" className="inline-flex min-h-11 items-center text-primary underline underline-offset-2">
+                {t("fbPrivacyLink")}
+              </a>
+              .
+            </p>
             {error ? <p className="text-sm text-bad">{error}</p> : null}
             <button
               type="submit"

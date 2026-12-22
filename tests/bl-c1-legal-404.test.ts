@@ -47,8 +47,8 @@ function makeEnv() {
 }
 
 describe("C1: BL-7/BL-23 Kontakt-E-Mail", () => {
-  it("LEGAL.email zeigt auf adiwolf86@mail.grokbot.com (nicht mehr kontakt@blue-lagune.com)", () => {
-    expect(LEGAL.email).toBe("adiwolf86@mail.grokbot.com");
+  it("LEGAL.email zeigt auf adiwolf86@gmail.com (nicht mehr kontakt@blue-lagune.com)", () => {
+    expect(LEGAL.email).toBe("adiwolf86@gmail.com");
     expect(LEGAL.email).not.toBe("kontakt@blue-lagune.com");
   });
 

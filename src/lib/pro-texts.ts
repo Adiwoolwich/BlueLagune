@@ -1,4 +1,5 @@
-/** Texte nach Saul (business/bluelagune-testseite-pro-europa-20261030.md), Pflichtformulierungen nach Lead/Lex. EN/NL: Übersetzung Build. */
+/** Texte für den unverbindlichen 30-Tage-Interessentest (DE & EN, § 5 UWG konform).
+ * Alle 15 Länder / 12.721 Stationen sind live und dauerhaft kostenlos; Pro Europa ist eine ehrliche Vorschau auf optionale Zusatz-Werkzeuge. */
 type T = {
   chip: string; detail: string; headline: { europa: string; frankreich: string };
   benefits: { europa: string[]; frankreich: string[] };
@@ -7,63 +8,81 @@ type T = {
 };
 const de: T = {
   chip: "Pro Europa · Vorschau",
-  detail: "Status-Warnung für diese Route? → Pro Europa",
-  headline: { europa: "Entsorgen ohne böse Überraschung – in ganz Europa.", frankreich: "Frankreichs Aires de services auf deiner Karte" },
+  detail: "Zusatz-Werkzeuge für diese Route? → Pro Europa",
+  headline: {
+    europa: "Optionales Werkzeug-Paket für deine Europa-Tour.",
+    frankreich: "Mehr Komfort auf jeder Camper-Route in Europa.",
+  },
   benefits: {
     europa: [
-      "🗺️ Geplant – Europa-Karte: Entsorgungsstationen über Deutschland und die Niederlande hinaus, zum Beispiel in Frankreich, Italien und Spanien.",
-      "🔔 Geplant – Live-Status-Push: Eine Warnung, wenn eine Station auf deiner Route als defekt, geschlossen oder kostenpflichtig gemeldet wird.",
-      "🤝 Defektmeldungen bleiben gratis: Melden kann jeder, auch ohne Pro. Jede Meldung hilft allen.",
+      "✅ Alle 15 Länder (12.721 Stationen) sind bereits live und bleiben dauerhaft kostenlos.",
+      "📦 Geplant – Offline-Kartenpakete: Regionen vor der Fahrt speichern und ohne Mobilfunk nutzen.",
+      "🛣️ Geplant – Routen-Suche & Favoriten: Entsorgungsstationen entlang deiner Strecke finden und Favoriten verwalten.",
+      "🔔 Geplant – Live-Status-Push: Warnung, wenn eine Station auf deiner Route als defekt, geschlossen oder kostenpflichtig gemeldet wird.",
     ],
     frankreich: [
-      "🗺️ Geplant – Frankreich-Karte: Aires de services und Entsorgungsstationen in ganz Frankreich.",
-      "🔔 Geplant – Live-Status-Push: Eine Warnung, wenn eine Station auf deiner Route als defekt, geschlossen oder kostenpflichtig gemeldet wird.",
-      "🤝 Defektmeldungen bleiben gratis: Melden kann jeder, auch ohne Pro. Jede Meldung hilft allen.",
+      "✅ Alle 15 Länder (12.721 Stationen, inkl. Frankreich) sind bereits live und bleiben dauerhaft kostenlos.",
+      "📦 Geplant – Offline-Kartenpakete: Regionen vor der Fahrt speichern und ohne Mobilfunk nutzen.",
+      "🛣️ Geplant – Routen-Suche & Favoriten: Entsorgungsstationen entlang deiner Strecke finden und Favoriten verwalten.",
+      "🔔 Geplant – Live-Status-Push: Warnung, wenn eine Station auf deiner Route als defekt, geschlossen oder kostenpflichtig gemeldet wird.",
     ],
   },
   price: "9,99 € pro Jahr inkl. MwSt.",
   preview: "Vorschau – noch nicht erhältlich, nichts wird berechnet",
-  honest: "Pro Europa gibt es noch nicht. Wir prüfen gerade, ob genug Camper es wollen. Heute wird nichts berechnet, und du gehst keine Verpflichtung ein. Deutschland und die Niederlande bleiben kostenlos.",
+  honest:
+    "Pro Europa ist ein geplantes optionales Werkzeug-Paket und noch nicht erhältlich. Alle 15 Länder (12.721 Stationen), Suche, Details und Defektmeldungen bleiben dauerhaft kostenlos. Wir prüfen gerade, ob genug Camper die Zusatz-Werkzeuge wollen – heute wird nichts berechnet, und du gehst keine Verpflichtung ein.",
   cta: "Interesse zeigen",
   thanks: "Danke! Wir zählen nur anonym mit, wie viele Interesse haben – nichts über dich.",
   until: "Test läuft bis {date}.",
   close: "Schließen",
   faq: [
     ["Kostet das jetzt etwas?", "Nein. Es gibt noch keine Zahlung und kein Konto."],
-    ["Bleibt BlueLagune kostenlos?", "Ja. Karte, Suche, Details und Melden in DE + NL bleiben frei."],
+    ["Bleibt BlueLagune kostenlos?", "Ja. Alle 15 Länder (12.721 Stationen), Karte, Suche, Details und Melden bleiben dauerhaft kostenlos."],
     ["Wann kommt Pro?", "Das hängt von diesem Test ab. Ein Datum gibt es noch nicht."],
-    ["Welche Länder?", "Geplant ist Europa. Die Reihenfolge der Länder ist noch offen."],
+    [
+      "Welche Länder sind dabei?",
+      "Alle 15 Länder (Deutschland, Niederlande und 13 weitere europäische Länder mit 12.721 Stationen) sind bereits live und gratis. Pro Europa umfasst nur optionale Zusatz-Werkzeuge wie Offline-Kartenpakete, Routen-Suche und Favoriten.",
+    ],
     ["Was speichert ihr?", "Nur anonyme Tagessummen, nichts Persönliches."],
   ],
 };
 const en: T = {
   chip: "Pro Europa · Preview",
-  detail: "Status alerts for this route? → Pro Europa",
-  headline: { europa: "Dump stations without nasty surprises – all over Europe.", frankreich: "France's aires de services on your map" },
+  detail: "Extra tools for this route? → Pro Europa",
+  headline: {
+    europa: "Optional toolkit for your Europe trip.",
+    frankreich: "Extra tools for every camper route across Europe.",
+  },
   benefits: {
     europa: [
-      "🗺️ Planned – Europe map: dump stations beyond Germany and the Netherlands, for example in France, Italy and Spain.",
-      "🔔 Planned – live status push: an alert when a station on your route is reported broken, closed or paid.",
-      "🤝 Reports stay free: anyone can report, even without Pro. Every report helps everyone.",
+      "✅ All 15 countries (12,721 stations) are already live and stay free permanently.",
+      "📦 Planned – offline map packs: save regions before your trip and use them without mobile data.",
+      "🛣️ Planned – route search & favourites: find dump stations along your route and manage favourites.",
+      "🔔 Planned – live status push: alerts when a station on your route is reported broken, closed or paid.",
     ],
     frankreich: [
-      "🗺️ Planned – France map: aires de services and dump stations all over France.",
-      "🔔 Planned – live status push: an alert when a station on your route is reported broken, closed or paid.",
-      "🤝 Reports stay free: anyone can report, even without Pro. Every report helps everyone.",
+      "✅ All 15 countries (12,721 stations, incl. France) are already live and stay free permanently.",
+      "📦 Planned – offline map packs: save regions before your trip and use them without mobile data.",
+      "🛣️ Planned – route search & favourites: find dump stations along your route and manage favourites.",
+      "🔔 Planned – live status push: alerts when a station on your route is reported broken, closed or paid.",
     ],
   },
   price: "€9.99 per year incl. VAT",
   preview: "Preview – not yet available, nothing will be charged",
-  honest: "Pro Europa doesn't exist yet. We're checking whether enough campers want it. Nothing is charged today and you make no commitment. Germany and the Netherlands stay free.",
+  honest:
+    "Pro Europa is a planned optional toolkit and is not available yet. All 15 countries (12,721 stations), search, details and reports stay free permanently. We're checking whether enough campers want these extra tools – nothing is charged today and you make no commitment.",
   cta: "Show interest",
   thanks: "Thanks! We only count anonymously how many people are interested – nothing about you.",
   until: "Test runs until {date}.",
   close: "Close",
   faq: [
     ["Does this cost anything now?", "No. There is no payment and no account yet."],
-    ["Will BlueLagune stay free?", "Yes. Map, search, details and reports in DE + NL stay free."],
+    ["Will BlueLagune stay free?", "Yes. All 15 countries (12,721 stations), map, search, details and reports stay free permanently."],
     ["When is Pro coming?", "That depends on this test. There is no date yet."],
-    ["Which countries?", "Europe is planned. The order of countries is still open."],
+    [
+      "Which countries are included?",
+      "All 15 countries (Germany, the Netherlands and 13 more European countries with 12,721 stations) are already live and free. Pro Europa only covers optional extra tools such as offline map packs, route search and favourites.",
+    ],
     ["What do you store?", "Only anonymous daily totals, nothing personal."],
   ],
 };

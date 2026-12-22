@@ -3,7 +3,7 @@ import { openK1 } from "./pro-k1-helpers";
 
 test.use({ locale: "de-DE" });
 
-for (const [v, q, head] of [["europa", "eu", "Entsorgen ohne böse Überraschung – in ganz Europa."], ["frankreich", "fr", "Frankreichs Aires de services auf deiner Karte"]] as const) {
+for (const [v, q, head] of [["europa", "eu", "Optionales Werkzeug-Paket für deine Europa-Tour."], ["frankreich", "fr", "Mehr Komfort auf jeder Camper-Route in Europa."]] as const) {
   test(`K1: Pro-Chip entfernt (BL-21), Pro-Tab über Tab-Leiste öffnet ${v}`, async ({ page, context }) => {
     const metric: unknown[] = []; const cookies: (string | undefined)[] = [];
     page.on("request", (r) => { if (r.url().endsWith("/api/metric")) { metric.push(r.postDataJSON()); cookies.push(r.headers()["cookie"]); } });
@@ -18,7 +18,7 @@ for (const [v, q, head] of [["europa", "eu", "Entsorgen ohne böse Überraschung
     const price = tab.locator("[data-bl-pro-price]");
     await expect(price).toContainText("9,99 € pro Jahr inkl. MwSt.");
     await expect(price).toContainText("Vorschau – noch nicht erhältlich, nichts wird berechnet");
-    await expect(tab).toContainText("Test läuft bis 27.11.2026");
+    await expect(tab).toContainText("Test läuft bis 21.01.2027");
     await expect(tab.locator("dl dt").first()).toBeVisible();
     await expect(tab.locator("input, form")).toHaveCount(0);
     await tab.getByRole("button", { name: "Interesse zeigen" }).click();
@@ -43,7 +43,7 @@ test("K1: Pro-Tab über Tab-Leiste öffnet denselben Inhalt; ohne Kartengeste ke
 test("Seite /pro zeigt denselben Inhalt, ohne Formular", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/pro?pro=eu");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Entsorgen ohne böse Überraschung – in ganz Europa.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Optionales Werkzeug-Paket für deine Europa-Tour.");
   await expect(page.getByRole("button", { name: "Interesse zeigen" })).toBeVisible();
   await expect(page.locator("input, form")).toHaveCount(0);
 });

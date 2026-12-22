@@ -43,7 +43,7 @@ describe("K1 Pro (miniHard, minihard/k1-pro)", () => {
     expect(execSync("git diff 831222f -- src/lib/i18n.ts | grep '^-' | grep -v '^---' | grep -c privacyVisitP || true", { encoding: "utf8" }).trim()).toBe("0");
   });
   it("Pro-Datenschutzabsatz privacyProP wie b3cbeaa (DE/EN)", () => {
-    expect(de.privacyProP).toContain("27.11.2026");
+    expect(de.privacyProP).toContain("21.01.2027");
     expect(en.privacyProP).toContain("Pro Europa");
     expect(read("src/components/legal-pages.tsx")).toMatch(/t\("privacyProP"\)/);
   });
