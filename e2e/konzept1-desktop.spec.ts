@@ -70,12 +70,20 @@ test("Suche 390: „In meiner Nähe“ ohne Überlappung, Tippziel ≥ 44 px; zu
   expect(await page.evaluate(() => localStorage.getItem("bl-recent-q"))).toBeNull();
 });
 
-test("Klarheit ist sichtbar als Platzhalter markiert und läuft über die Einwilligung", async ({ page }) => {
+test("Ebenen vereinfacht: genau Straßenkarte + 1 Satellit, kein Klarheit-Platzhalter (BL-19/BL-20)", async ({ page }) => {
   await open(page, 390);
   await page.locator("[data-bl-sat-allow]").click();
   await page.locator("[data-bl-layers]").click();
-  await expect(page.locator("[data-k1-layers] [data-k1-placeholder]")).toHaveText("Platzhalter");
-  await page.locator("[data-k1-layers] button", { hasText: "Klarheit" }).click();
-  await expect(page.locator("[data-k1-clarity-note]")).toContainText("Platzhalter");
-  expect(await page.evaluate(() => document.documentElement.dataset.clarity)).toBe("1");
+  await expect(page.locator("[data-k1-layers]")).toBeVisible();
+  const tiles = page.locator("[data-k1-layers] [data-k1-layer]");
+  await expect(tiles).toHaveCount(2);
+  await expect(tiles.nth(0)).toContainText("Straßenkarte");
+  await expect(tiles.nth(1)).toContainText("Satellit");
+  await expect(page.locator("[data-k1-layers] [data-k1-placeholder]")).toHaveCount(0);
+  await expect(page.locator("[data-k1-clarity-note]")).toHaveCount(0);
+  await expect(page.locator("[data-k1-layers] button", { hasText: "Klarheit" })).toHaveCount(0);
+  await tiles.nth(1).click();
+  await expect(tiles.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-k1-layers]")).toHaveCount(0);
 });

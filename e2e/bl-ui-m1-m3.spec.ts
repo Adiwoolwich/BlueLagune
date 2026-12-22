@@ -50,7 +50,7 @@ async function openK1Matrix(page: Page, width: number, scheme: "dark" | "light")
   page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text()); });
   page.on("pageerror", (e) => pageErrors.push(String(e)));
   await page.emulateMedia({ colorScheme: scheme });
-  await page.addInitScript(() => localStorage.setItem("bl-skip-landing", "1"));
+  await page.addInitScript(() => { localStorage.setItem("bl-skip-landing", "1"); localStorage.setItem("bl-sat-preview", "yes"); });
   const height = width >= 1024 ? 800 : 844;
   await openMap(page, { width, height, path: PATH });
   await expect(page.locator("[data-k1-tabbar]")).toBeVisible();
