@@ -15,6 +15,7 @@ import {
   type MapBounds,
 } from "./geo";
 import type { RoutePath } from "./osrm";
+import type { EuCountryCode } from "./eu-loader";
 
 export type Filters = {
   cassette: boolean;
@@ -104,6 +105,7 @@ type AppState = {
   mapGesture: number;
   panel: "list" | "detail" | "saved" | "route" | "add";
   extraStations: Station[];
+  euStations: Partial<Record<EuCountryCode, Station[]>>;
   sheet: "peek" | "mid" | "full";
   /** Gerüst (?design=*): im Karussell fokussierte Station (Fly-to, ohne Detail zu öffnen). */
   focusId: string | null;
@@ -135,6 +137,7 @@ type AppState = {
   setListSort: (s: AppState["listSort"]) => void;
   setFiltersOpen: (on: boolean) => void;
   setExtraStations: (list: Station[]) => void;
+  setEuCountryStations: (cc: EuCountryCode, list: Station[]) => void;
   addStation: (station: Station) => void;
   removeExtraStation: (id: string) => void;
   setServerReports: (reports: Record<string, ServerReport>) => void;
@@ -162,6 +165,7 @@ export const useAppStore = create<AppState>()(
       mapGesture: 0,
       panel: "list",
       extraStations: [],
+      euStations: {},
       sheet: "mid",
       focusId: null,
       setFocus: (focusId) => set({ focusId }),
@@ -214,6 +218,10 @@ export const useAppStore = create<AppState>()(
       setListSort: (listSort) => set({ listSort }),
       setFiltersOpen: (filtersOpen) => set({ filtersOpen }),
       setExtraStations: (extraStations) => set({ extraStations }),
+      setEuCountryStations: (cc, list) =>
+        set((state) => ({
+          euStations: { ...state.euStations, [cc]: list },
+        })),
       addStation: (station) => {
         const list = get().extraStations.filter((s) => s.id !== station.id);
         set({
@@ -311,10 +319,29 @@ export function stationLayer(s: Station): "campsite" | "automat" | "cassette" | 
   return null;
 }
 
-export function allStations(extra: Station[] = []): Station[] {
-  if (extra.length === 0) return STATIONS;
+export function allStations(
+  extra: Station[] = [],
+  eu?: Partial<Record<EuCountryCode, Station[]>>,
+): Station[] {
+  const euLists = eu ? Object.values(eu).filter((a): a is Station[] => Boolean(a && a.length)) : [];
+  if (extra.length === 0 && euLists.length === 0) return STATIONS;
   const seen = new Set(STATIONS.map((s) => s.id));
-  return [...STATIONS, ...extra.filter((s) => !seen.has(s.id))];
+  const out = [...STATIONS];
+  for (const list of euLists) {
+    for (const s of list) {
+      if (!seen.has(s.id)) {
+        seen.add(s.id);
+        out.push(s);
+      }
+    }
+  }
+  for (const s of extra) {
+    if (!seen.has(s.id)) {
+      seen.add(s.id);
+      out.push(s);
+    }
+  }
+  return out;
 }
 
 export function serverToLocal(
@@ -403,7 +430,11 @@ export function applyFilters(
   });
 }
 
-export function getStation(id: string | null, extra: Station[] = []): Station | undefined {
+export function getStation(
+  id: string | null,
+  extra: Station[] = [],
+  eu?: Partial<Record<EuCountryCode, Station[]>>,
+): Station | undefined {
   if (!id) return undefined;
-  return allStations(extra).find((s) => s.id === id);
+  return allStations(extra, eu).find((s) => s.id === id);
 }

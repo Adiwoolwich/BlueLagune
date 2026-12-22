@@ -531,7 +531,8 @@ export function Konzept1Shell(props: ShellProps) {
   const setPanel = useAppStore((s) => s.setPanel);
   const selectedId = useAppStore((s) => s.selectedId);
   const extra = useAppStore((s) => s.extraStations);
-  const selected = selectedId ? allStations(extra).find((s) => s.id === selectedId) : undefined;
+  const eu = useAppStore((s) => s.euStations);
+  const selected = selectedId ? allStations(extra, eu).find((s) => s.id === selectedId) : undefined;
   const [tab, setTab] = useState<Tab>(offlineOpen ? "mehr" : "karte");
   const [search, setSearch] = useState(false);
   const [sub, setSub] = useState<"route" | "add" | "details" | null>(null);

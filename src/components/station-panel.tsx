@@ -59,7 +59,8 @@ export function StationPanel({ stations }: { stations: Station[] }) {
   const panel = useAppStore((s) => s.panel);
   const selectedId = useAppStore((s) => s.selectedId);
   const extra = useAppStore((s) => s.extraStations);
-  const selected = allStations(extra).find((s) => s.id === selectedId);
+  const eu = useAppStore((s) => s.euStations);
+  const selected = allStations(extra, eu).find((s) => s.id === selectedId);
   let body: React.ReactNode;
   if (panel === "add") body = <AddStationForm />;
   else if (panel === "detail" && selected) body = <Detail station={selected} />;
