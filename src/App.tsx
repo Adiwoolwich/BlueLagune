@@ -7,6 +7,7 @@ import {
   StationPanel,
 } from "./components/station-panel";
 import { SiteFooter } from "./components/site-footer";
+import { HomeSeoIntro } from "./components/home-seo-intro";
 import { DatenschutzPage, ImpressumPage } from "./components/legal-pages";
 import { FeedbackPage } from "./components/feedback-form";
 import { DUMP_STATIONS, hasPreciseCoords } from "./lib/stations";
@@ -174,6 +175,7 @@ function Landing({ onDone }: { onDone: (openOffline?: boolean) => void }) {
             >
               {t("landingOnce")}
             </button>
+            <HomeSeoIntro variant="visible" />
             <SiteFooter className="mt-6" />
           </div>
         </main>
@@ -259,10 +261,7 @@ function MapApp() {
 
   return (
     <div className="relative h-dvh overflow-hidden bg-bg text-fg" data-chrome="map">
-      <section className="sr-only">
-        <h1>{t("srTitle")}</h1>
-        <p>{t("srLead")}</p>
-      </section>
+      <HomeSeoIntro variant="sr" />
 
       <main className="absolute inset-0">
         <MapHost stations={stations} initialView={initial} />

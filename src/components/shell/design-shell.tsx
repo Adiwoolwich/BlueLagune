@@ -14,6 +14,7 @@ import { feeLabel, plural, t, typeLabel, useLang } from "../../lib/i18n";
 import { cn } from "../../lib/utils";
 import { useSatConsent, withSatConsent } from "../../lib/sat-preview";
 import { SatConsentPrompt, SatPreview } from "../sat-preview";
+import { HomeSeoIntro } from "../home-seo-intro";
 import { Konzept1Shell } from "./konzept1";
 import { konzeptFromUrl } from "../../theme/tokens";
 
@@ -458,10 +459,7 @@ function BaseShell({ stations, initial, inViewCount, offlineOpen }: ShellProps) 
 
   return (
     <Frame>
-      <section className="sr-only">
-        <h1>{t("srTitle")}</h1>
-        <p>{t("srLead")}</p>
-      </section>
+      <HomeSeoIntro variant="sr" />
       <main className="absolute inset-0">
         <MapHost stations={stations} initialView={initial} />
         <div className="bl-map-fade" aria-hidden />
