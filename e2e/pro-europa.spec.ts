@@ -18,7 +18,7 @@ for (const [v, q, head] of [["europa", "eu", "Optionales Werkzeug-Paket für dei
     const price = tab.locator("[data-bl-pro-price]");
     await expect(price).toContainText("9,99 € pro Jahr inkl. MwSt.");
     await expect(price).toContainText("Vorschau – noch nicht erhältlich, nichts wird berechnet");
-    await expect(tab).toContainText("Test läuft bis 27.11.2026");
+    await expect(tab).toContainText("Test läuft bis 21.01.2027");
     await expect(tab.locator("dl dt").first()).toBeVisible();
     await expect(tab.locator("input, form")).toHaveCount(0);
     await tab.getByRole("button", { name: "Interesse zeigen" }).click();

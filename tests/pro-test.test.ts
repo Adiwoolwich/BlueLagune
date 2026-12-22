@@ -37,7 +37,7 @@ describe("Testseite Pro Europa (Fake Door, ohne Zahlung, ohne Daten, ohne Tracki
     expect(PRO_TEST.endDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(proActive(new Date("2026-10-30T12:00:00+01:00"))).toBe(true);
     expect(proActive(new Date(PRO_TEST.endDate + "T23:59:59+01:00"))).toBe(true);
-    expect(proActive(new Date("2027-01-01T00:00:00+01:00"))).toBe(false);
+    expect(proActive(new Date("2027-02-01T00:00:00+01:00"))).toBe(false);
   });
   it("Lex-QS: Chip mit Vorschau, FAQ „nur anonyme Tagessummen“", () => {
     expect(PRO_TEXT.de.chip).toBe("Pro Europa · Vorschau");
@@ -46,8 +46,8 @@ describe("Testseite Pro Europa (Fake Door, ohne Zahlung, ohne Daten, ohne Tracki
     expect(PRO_TEXT.en.faq.find(([q]) => q === "What do you store?")![1]).toBe("Only anonymous daily totals, nothing personal.");
   });
   it("DSE-Satz Tageszähler: DE wörtlich nach Lex, EN/NL vorhanden, in der Datenschutzseite", () => {
-    expect(de.privacyProP).toBe("Tageszähler (Test „Pro Europa“): Wenn dir der Hinweis „Pro Europa“ angezeigt wird, du auf „Interesse zeigen“ tippst oder welche Variante (Europa/Frankreich) du siehst, erhöht unser Server (Cloudflare Workers) einen Zähler für den jeweiligen Tag. Wir speichern dabei keine IP-Adresse im Klartext und keine dauerhafte Kennung, setzen keine Cookies und lesen nichts aus deinem Gerätespeicher; deine IP-Adresse wird technisch bedingt nur kurz für die Übertragung verarbeitet. Nur zur Missbrauchsbegrenzung bilden wir einen kurzlebigen Tages-Hash deiner IP-Adresse (mit täglich wechselndem Zufallswert); er wird täglich um 00:00 UTC gelöscht. Es entstehen nur Summen pro Tag, die keinen Bezug zu dir haben. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (unser Interesse, herauszufinden, ob genug Nachfrage für Pro Europa besteht). Der Test endet am 27.11.2026.");
-    expect(en.privacyProP).toContain("27.11.2026".replace(/(\d+)\.(\d+)\.(\d+)/, "$1/$2/$3"));
+    expect(de.privacyProP).toBe("Tageszähler (Test „Pro Europa“): Wenn dir der Hinweis „Pro Europa“ angezeigt wird, du auf „Interesse zeigen“ tippst oder welche Variante (Europa/Frankreich) du siehst, erhöht unser Server (Cloudflare Workers) einen Zähler für den jeweiligen Tag. Wir speichern dabei keine IP-Adresse im Klartext und keine dauerhafte Kennung, setzen keine Cookies und lesen nichts aus deinem Gerätespeicher; deine IP-Adresse wird technisch bedingt nur kurz für die Übertragung verarbeitet. Nur zur Missbrauchsbegrenzung bilden wir einen kurzlebigen Tages-Hash deiner IP-Adresse (mit täglich wechselndem Zufallswert); er wird täglich um 00:00 UTC gelöscht. Es entstehen nur Summen pro Tag, die keinen Bezug zu dir haben. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (unser Interesse, herauszufinden, ob genug Nachfrage für Pro Europa besteht). Der Test endet am 21.01.2027.");
+    expect(en.privacyProP).toContain("21.01.2027".replace(/(\d+)\.(\d+)\.(\d+)/, "$1/$2/$3"));
     expect(readFileSync("src/components/legal-pages.tsx", "utf8")).toContain('t("privacyProP")');
   });
   it("Produktname überall „Pro Europa“, auch EN – kein „Pro Europe“", () => {

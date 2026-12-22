@@ -1,5 +1,5 @@
 /** Testseite „Pro Europa“ (Fake Door): Schalter + festes Enddatum. Keine Zahlung, keine Daten, kein Tracking. */
-export const PRO_TEST = { enabled: true, endDate: "2026-11-27" } as const;
+export const PRO_TEST = { enabled: true, endDate: "2027-01-21" } as const;
 export type ProVariant = "europa" | "frankreich";
 
 export function proActive(now: Date = new Date()): boolean {
