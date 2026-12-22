@@ -224,7 +224,6 @@ function MapApp() {
   const [guide, setGuide] = useState(false);
   const routePath = useAppStore((s) => s.routePath);
   const bounds = useAppStore((s) => s.bounds);
-  const mapView = useAppStore((s) => s.mapView);
   const selectedId = useAppStore((s) => s.selectedId);
   const query = useAppStore((s) => s.query);
   const filters = useAppStore((s) => s.filters);
@@ -233,12 +232,6 @@ function MapApp() {
 
   useEffect(() => {
     const needed = new Set<EuCountryCode>();
-    const activeBounds = bounds ?? {
-      south: mapView.lat - 1.2,
-      north: mapView.lat + 1.2,
-      west: mapView.lng - 1.8,
-      east: mapView.lng + 1.8,
-    };
     const filterMap: Record<EuCountryCode, boolean> = {
       fr: filters.countryFr,
       at: filters.countryAt,
@@ -246,8 +239,10 @@ function MapApp() {
       es: filters.countryEs,
       it: filters.countryIt,
     };
-    for (const cc of euCountriesForBounds(activeBounds)) {
-      if (filterMap[cc]) needed.add(cc);
+    if (bounds) {
+      for (const cc of euCountriesForBounds(bounds)) {
+        if (filterMap[cc]) needed.add(cc);
+      }
     }
     const idCc = euCountryForStationId(selectedId ?? initial.id);
     if (idCc) needed.add(idCc);
@@ -269,7 +264,7 @@ function MapApp() {
     return () => {
       cancelled = true;
     };
-  }, [bounds, mapView, selectedId, initial.id, query, filters, euStations, setEuCountryStations]);
+  }, [bounds, selectedId, initial.id, query, filters, euStations, setEuCountryStations]);
 
   const inViewCount = useMemo(() => {
     if (!bounds) return stations.filter(hasPreciseCoords).length;
