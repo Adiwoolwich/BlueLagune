@@ -26,21 +26,20 @@ test("Desktop 1280: Panel links mit Suche, Tabs als Navigation und Liste; Karte 
   await page.locator('[data-k1-tab="mehr"]').click();
   const more = await box(page, "[data-k1-more]");
   expect(more.x + more.width).toBeLessThanOrEqual(401);
-  await expect(page.locator("[data-k1-pro-chip]")).toBeVisible();
-  const chip = await box(page, "[data-k1-pro-chip]");
-  expect(chip.x).toBeGreaterThan(400);
+  await expect(page.locator("[data-k1-pro-chip]")).toHaveCount(0);
 });
 
-test("Pro-Chip auf der Karte sichtbar (390 und 1280) und öffnet den Pro-Tab", async ({ page }) => {
+test("Pro-Chip auf der Karte entfernt (BL-21); Pro-Tab in der Tab-Leiste öffnet den Pro-Tab (390 und 1280)", async ({ page }) => {
   for (const w of [390, 1280]) {
     await open(page, w);
-    const chip = page.locator("[data-k1-pro-chip]");
-    await expect(chip).toBeVisible();
-    const b = (await chip.boundingBox())!;
+    await expect(page.locator("[data-k1-pro-chip]")).toHaveCount(0);
+    const tabBtn = page.locator('[data-k1-tab="pro"]');
+    await expect(tabBtn).toBeVisible();
+    const b = (await tabBtn.boundingBox())!;
     expect(b.height).toBeGreaterThanOrEqual(43.5);
-    await chip.click();
+    await tabBtn.click();
     await expect(page.locator("[data-k1-pro]")).toBeVisible();
-    await expect(page.locator('[data-k1-tab="pro"]')).toHaveAttribute("aria-current", "page");
+    await expect(tabBtn).toHaveAttribute("aria-current", "page");
   }
 });
 

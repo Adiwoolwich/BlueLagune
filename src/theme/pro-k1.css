@@ -19,6 +19,4 @@
 /* Pro-Tab mobil: hoher Inhalt darf nie über den oberen Rand wachsen (Body scrollt). */
 @media (max-width: 1023px) {
   :root[data-k="1"] .k1-sheet-sm[data-k1-pro] { max-height: calc(100% - var(--bl-attr-h) - var(--k1-tab-h, 64px) - max(10px, env(safe-area-inset-top))); }
-  /* Offline-Hinweis schiebt sich unter die Suche: Chip rückt 8 px darunter (Wert setzt useK1ProChipSeen). */
-  :root[data-k="1"] .k1-pro-chip { top: max(calc(var(--bl-g-top-h) + 2px), var(--k1-pro-chip-top, 0px)); }
 }

@@ -12,7 +12,7 @@ for (const width of [390, 1280]) {
     await dragMap(page);
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${OUT}/karte-chip-${width}.png` });
-    await page.locator("[data-k1-pro-chip]").click();
+    await page.locator('[data-k1-tab="pro"]').click();
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${OUT}/pro-tab-${width}.png` });
   });

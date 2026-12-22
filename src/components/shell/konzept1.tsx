@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { BookOpen, Clock, Crown, Globe2, HelpCircle, Heart, Layers, List, Map as MapIcon, MapPin, MoreHorizontal, Navigation, Plus, Route, Satellite, Search, Share2, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { BookOpen, Clock, Crown, Globe2, HelpCircle, Heart, Layers, List, Map as MapIcon, MapPin, MoreHorizontal, Navigation, Plus, Route, Satellite, Search, Share2, SlidersHorizontal, X } from "lucide-react";
 import { MapHost } from "../map-host";
 import { LocateButton, SearchBar, StationPanel } from "../station-panel";
 import { OfflineButton, OfflineNotice } from "../offline-panel";
@@ -13,7 +13,7 @@ import { SAT_PREVIEW, askSat, revokeSat, useSatConsent, withSatConsent } from ".
 import { cn } from "../../lib/utils";
 import { Carousel, DetailCard, useDesktop, useOrigin, type ShellProps } from "./design-shell";
 import "../../theme/k1-tap.css";
-import { K1ProContent, useK1ProChipSeen } from "../pro-k1";
+import { K1ProContent } from "../pro-k1";
 
 /*
  * Konzept 1 (Tab-Bar): unten Karte · Liste · Favoriten · Pro · Mehr, oben eine große zentrale Suche.
@@ -47,14 +47,8 @@ const K: Record<string, L3> = {
   show: { de: "{n} Stationen zeigen", en: "Show {n} stations", deOne: "1 Station zeigen", enOne: "Show 1 station" },
   reset: { de: "Zurücksetzen", en: "Reset" },
   layers: { de: "Ebenen", en: "Layers" },
-  map: { de: "Karte", en: "Map" },
+  map: { de: "Straßenkarte", en: "Street map" },
   sat: { de: "Satellit", en: "Satellite" },
-  clarity: { de: "Klarheit", en: "Clarity" },
-  placeholder: { de: "Platzhalter", en: "Placeholder" },
-  clarityNote: {
-    de: "Klarheit ist ein Platzhalter: nur geschärfte Darstellung des normalen Satellitenbilds. Eine eigene Klarheit-Quelle folgt erst mit Key-Freigabe.",
-    en: "Clarity is a placeholder: only a sharpened view of the normal satellite image. A dedicated clarity source follows once the key is approved.",
-  },
   labels: { de: "Beschriftung", en: "Labels" },
   shareMap: { de: "Karte teilen", en: "Share map" },
   copied: { de: "Link kopiert", en: "Link copied" },
@@ -81,7 +75,6 @@ const K: Record<string, L3> = {
   proTitle: { de: "Pro Europa · Vorschau", en: "Pro Europe · preview" },
   proText: { de: "Status-Alarme für deine Route, ganz Europa, Offline-Pakete. Vorschau – nichts wird berechnet.", en: "Status alerts for your route, all of Europe, offline packs. Preview – nothing is charged." },
   nearby: { de: "Stationen im Kartenausschnitt", en: "Stations in view" },
-  proChip: { de: "Pro", en: "Pro" },
 };
 const k = (key: keyof typeof K, lang: Lang, n?: number) => {
   const e = K[key];
@@ -293,11 +286,12 @@ function SearchSheet({ stations, inView, recent, onClose: done }: { stations: St
   );
 }
 
-/* ---------- Karten-Werkzeuge rechts: Ebenen, Teilen, Standort ---------- */
-function MapTools({ clarity, setClarity }: { clarity: boolean; setClarity: (v: boolean) => void }) {
+/* ---------- Karten-Werkzeuge rechts: Ebenen (Straßenkarte + 1 Satellit), Teilen, Standort ---------- */
+function MapTools() {
   const lang = useLang();
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const layersBtnRef = useRef<HTMLButtonElement>(null);
   const mapStyle = useAppStore((s) => s.mapStyle);
   const setMapStyle = useAppStore((s) => s.setMapStyle);
   const mapLabels = useAppStore((s) => s.mapLabels);
@@ -306,14 +300,27 @@ function MapTools({ clarity, setClarity }: { clarity: boolean; setClarity: (v: b
   const filters = useAppStore((s) => s.filters);
   const query = useAppStore((s) => s.query);
   const selectedId = useAppStore((s) => s.selectedId);
-  const mode = mapStyle === "sat" ? (clarity ? "clarity" : "sat") : "map";
-  function pick(m: "map" | "sat" | "clarity") {
+  const mode = mapStyle === "sat" ? "sat" : "map";
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        layersBtnRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  function pick(m: "map" | "sat") {
     if (m === "map") return setMapStyle("map");
     // Gate: Satellitenansicht nur nach derselben Einwilligung wie die Vorschau.
     withSatConsent(() => {
       setMapStyle("sat");
       if (!mapLabels) setMapLabels(true);
-      setClarity(m === "clarity");
     });
   }
   async function share() {
@@ -333,23 +340,21 @@ function MapTools({ clarity, setClarity }: { clarity: boolean; setClarity: (v: b
       {open ? (
         <div className="k1-layers" role="dialog" aria-label={k("layers", lang)} data-k1-layers>
           <div className="k1-layer-tiles">
-            {(["map", "sat", "clarity"] as const).map((m) => (
-              <button key={m} type="button" className="k1-layer" aria-pressed={mode === m} onClick={() => pick(m)}>
+            {(["map", "sat"] as const).map((m) => (
+              <button key={m} type="button" className="k1-layer" data-k1-layer={m} aria-pressed={mode === m} onClick={() => pick(m)}>
                 <span className={cn("k1-layer-thumb", `k1-thumb-${m}`)} aria-hidden>
-                  {m === "map" ? <MapIcon className="size-5" /> : m === "sat" ? <Satellite className="size-5" /> : <Sparkles className="size-5" />}
+                  {m === "map" ? <MapIcon className="size-5" /> : <Satellite className="size-5" />}
                 </span>
-                {k(m === "map" ? "map" : m === "sat" ? "sat" : "clarity", lang)}
-                {m === "clarity" ? <span className="k1-badge-ph" data-k1-placeholder>{k("placeholder", lang)}</span> : null}
+                {k(m === "map" ? "map" : "sat", lang)}
               </button>
             ))}
           </div>
-          {mode === "clarity" ? <p className="k1-hint k1-ph-note" role="note" data-k1-clarity-note>{k("clarityNote", lang)}</p> : null}
           <button type="button" className="k1-row" aria-pressed={mapLabels} disabled={mapStyle !== "sat"} onClick={() => setMapLabels(!mapLabels)}>
             <BookOpen className="size-4" /> {k("labels", lang)}: {mapLabels ? k("on", lang) : k("off", lang)}
           </button>
         </div>
       ) : null}
-      <button type="button" className="k1-tool" aria-label={k("layers", lang)} aria-expanded={open} onClick={() => setOpen(!open)} data-bl-layers>
+      <button ref={layersBtnRef} type="button" className="k1-tool" aria-label={k("layers", lang)} aria-expanded={open} onClick={() => setOpen(!open)} data-bl-layers>
         <Layers className="size-5" />
       </button>
       <button type="button" className="k1-tool" aria-label={k("shareMap", lang)} onClick={() => void share()}>
@@ -484,11 +489,9 @@ export function Konzept1Shell(props: ShellProps) {
   const selected = selectedId ? allStations(extra).find((s) => s.id === selectedId) : undefined;
   const [tab, setTab] = useState<Tab>(offlineOpen ? "mehr" : "karte");
   const [search, setSearch] = useState(false);
-  const [clarity, setClarity] = useState(false);
   const [sub, setSub] = useState<"route" | "add" | "details" | null>(null);
   const recent = useRecent();
   const desktop = useDesktop();
-  useK1ProChipSeen(!search);
 
   useEffect(() => {
     const el = document.documentElement;
@@ -499,9 +502,6 @@ export function Konzept1Shell(props: ShellProps) {
       delete el.dataset.k;
     };
   }, []);
-  useEffect(() => {
-    document.documentElement.dataset.clarity = clarity ? "1" : "0";
-  }, [clarity]);
   useEffect(() => {
     if (selectedId) {
       setTab("karte");
@@ -557,24 +557,18 @@ export function Konzept1Shell(props: ShellProps) {
         <OfflineNotice />
       </div>
       {/* Slot Pro-Chip auf der Karte (Inhalt/Metrik: miniHard, minihard/k1-pro). Bleibt sichtbar. */}
-      {!search ? (
-        <button type="button" className="k1-pro-chip" onClick={() => onTab("pro")} data-k1-pro-chip aria-label={k("proTitle", lang)}>
-          <Crown className="size-4" aria-hidden />
-          <span>{k("proChip", lang)}</span>
-        </button>
-      ) : null}
       {desktop && detail ? (
         <DetailCard station={detail} sat onMore={() => (setPanel("detail"), setSub("details"))} />
       ) : null}
       {desktop ? (
         <>
           {overlay && !detail ? overlay : null}
-          <MapTools clarity={clarity} setClarity={setClarity} />
+          <MapTools />
           <SatConsentPrompt className="k1-ask" />
         </>
       ) : overlay ?? (
         <>
-          {detail ? null : <MapTools clarity={clarity} setClarity={setClarity} />}
+          {detail ? null : <MapTools />}
           {detail ? (
             <DetailCard station={detail} sat onMore={() => (setPanel("detail"), setSub("details"))} />
           ) : (

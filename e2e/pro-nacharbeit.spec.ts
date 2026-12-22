@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { dragMap, openK1, overlap } from "./pro-k1-helpers";
+import { openK1, overlap } from "./pro-k1-helpers";
 
 test.use({ locale: "de-DE" });
 
@@ -21,7 +21,7 @@ async function contrast(l: Locator) {
 for (const scheme of ["light", "dark"] as const) {
   test(`K1 Pro-Tab: Text- und Knopfkontrast ≥ 4,5:1 – ${scheme}`, async ({ page }) => {
     await openK1(page, { width: 390, scheme });
-    await page.locator("[data-k1-pro-chip]").click();
+    await page.locator('[data-k1-tab="pro"]').click();
     const tab = page.locator("[data-k1-pro]");
     for (const sel of ["h2", "li", "[data-bl-pro-price] p", "dt", "dd", "[data-bl-pro-cta]"]) {
       for (const el of await tab.locator(sel).all()) expect(await contrast(el), `${sel} ${scheme}`).toBeGreaterThanOrEqual(4.5);
@@ -55,24 +55,20 @@ for (const width of [320, 390, 1280]) {
   });
 }
 
-for (const width of [320, 390, 1280]) {
-  test(`K1: Chip und Offline-Hinweis gleichzeitig ohne Überlappung – ${width} px`, async ({ page }) => {
+for (const width of [360, 390, 1280]) {
+  test(`K1: Pro-Chip entfernt auch bei Offline-Hinweis – ${width} px`, async ({ page }) => {
     await openK1(page, { width });
-    await dragMap(page);
-    const chip = page.locator("[data-k1-pro-chip]");
     await page.context().setOffline(true);
     await page.evaluate(() => window.dispatchEvent(new Event("offline")));
     const note = page.locator("[data-bl-offline-note]");
     await expect(note).toBeVisible();
-    await expect(chip).toBeVisible();
-    await page.waitForTimeout(250);
-    expect(overlap((await chip.boundingBox())!, (await note.boundingBox())!)).toBe(false);
+    await expect(page.locator("[data-k1-pro-chip]")).toHaveCount(0);
   });
 }
 
 test("K1 Pro: reduced-motion → keine Übergänge, sonst < 250 ms", async ({ page }) => {
   await openK1(page, { width: 390 });
-  await page.locator("[data-k1-pro-chip]").click();
+  await page.locator('[data-k1-tab="pro"]').click();
   const durs = await page.locator("[data-k1-pro] *").evaluateAll((els) => els.map((e) => getComputedStyle(e).transitionDuration.split(",").map((s) => parseFloat(s) * (s.includes("ms") ? 1 : 1000))).flat());
   expect(Math.max(0, ...durs)).toBeLessThan(250);
 });
