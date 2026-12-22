@@ -56,6 +56,11 @@ export function ImpressumPage() {
       <p>{t("imprintResponsibleP", { name: LEGAL.operatorName || t("imprintOperator") })}</p>
       <h2>{t("imprintLiability")}</h2>
       <p>{t("imprintLiabilityP")}</p>
+      <section id="datenquellen" aria-labelledby="datenquellen-h" data-bl-odbl-sources>
+        <h2 id="datenquellen-h">{t("imprintSourcesTitle")}</h2>
+        <p>{linkify(t("imprintSourcesOsmP"))}</p>
+        <p>{t("imprintSourcesEuP")}</p>
+      </section>
       <h2>{t("imprintOdr")}</h2>
       <p>
         {odrBefore}

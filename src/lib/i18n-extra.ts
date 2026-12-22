@@ -51,6 +51,14 @@ export const extraDe = {
   ariaCh: "Nur Stationen in der Schweiz",
   ariaEs: "Nur Stationen in Spanien",
   ariaIt: "Nur Stationen in Italien",
+  imprintSourcesTitle: "Datenquellen & Lizenzen",
+  imprintSourcesOsmP:
+    "Teile der Stations- und Kartendaten stammen aus OpenStreetMap (https://www.openstreetmap.org/copyright), © OpenStreetMap-Mitwirkende, lizenziert unter der Open Data Commons Open Database License (ODbL 1.0). Eigene Nutzer-Meldungen und weitere offene Datenquellen werden als unabhängige Bestandteile einer Collective Database getrennt geführt.",
+  imprintSourcesEuP:
+    "Collective-Database-Trennung: Die DE/NL-Bestandsdaten und eigene Community-Meldungen werden getrennt von den statischen EU-Länderdateien (Welle 1: FR, AT, CH, ES, IT — reine OpenStreetMap-Auszüge unter ODbL 1.0, Stand 2026-12-21) vorgehalten.",
+  attrFooterLead: "Kartendaten & Stationen: ©",
+  attrFooterOsm: "OpenStreetMap-Mitwirkende",
+  attrFooterMid: "(ODbL 1.0) · OpenFreeMap · weitere offene Datenquellen siehe",
 } as const;
 
 export const extraEn: Record<keyof typeof extraDe, string> = {
@@ -103,6 +111,14 @@ export const extraEn: Record<keyof typeof extraDe, string> = {
   ariaCh: "Stations in Switzerland only",
   ariaEs: "Stations in Spain only",
   ariaIt: "Stations in Italy only",
+  imprintSourcesTitle: "Data sources & licences",
+  imprintSourcesOsmP:
+    "Parts of the station and map data come from OpenStreetMap (https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, licensed under the Open Data Commons Open Database License (ODbL 1.0). Community reports and other open data sources are maintained separately as independent parts of a Collective Database.",
+  imprintSourcesEuP:
+    "Collective Database separation: The DE/NL baseline data and community reports are maintained separately from the static EU country files (Wave 1: FR, AT, CH, ES, IT — pure OpenStreetMap extracts under ODbL 1.0, as of 2026-12-21).",
+  attrFooterLead: "Map data & stations: ©",
+  attrFooterOsm: "OpenStreetMap contributors",
+  attrFooterMid: "(ODbL 1.0) · OpenFreeMap · more open data sources see",
 };
 
 // NL: neue Texte nur DE/EN (User 30.10. 12:42); fehlende Schlüssel fallen auf DE zurück.

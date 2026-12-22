@@ -416,7 +416,14 @@ function MoreSheet({ onClose, onPanel, onGuide, onLanding, offlineOpen }: { onCl
           <p className="k1-group-title">{k("secLegal", lang)}</p>
           <a className="k1-row" href="/impressum">{k("imprint", lang)}</a>
           <a className="k1-row" href="/feedback">{k("feedback", lang)}</a>
-          <p className="k1-attr">{k("attr", lang)}</p>
+          <p className="k1-attr" data-k1-odbl-attr>
+            {t("attrFooterLead")}{" "}
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+              {t("attrFooterOsm")}
+            </a>{" "}
+            {t("attrFooterMid")}{" "}
+            <a href="/impressum#datenquellen">{t("footerImprint")}</a>
+          </p>
         </div>
       </div>
     </section>
