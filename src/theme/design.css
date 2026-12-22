@@ -179,9 +179,12 @@
 :root[data-design] .bl-attr-toggle { background: transparent; color: var(--bl-text); }
 @media (max-width: 1023px) {
   :root[data-design] .leaflet-bottom.leaflet-right {
-    top: auto !important; bottom: 0 !important; left: 0 !important; right: 0 !important; height: var(--bl-attr-h);
-    display: flex; align-items: center; justify-content: flex-end; gap: 2px; padding: 0 6px 0 10px;
+    top: auto !important; bottom: 0 !important; left: 0 !important; right: 0 !important; min-height: var(--bl-attr-h); height: auto;
+    display: flex; align-items: center; justify-content: flex-end; gap: 2px; padding: 2px 6px 2px 10px;
     background: var(--bl-bg);
+  }
+  :root[data-design] .leaflet-bottom.leaflet-right .leaflet-control-attribution {
+    white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; text-align: right;
   }
   :root[data-design] .leaflet-bottom.leaflet-right.bl-attr-open { height: auto; min-height: var(--bl-attr-h); z-index: 1001; }
   :root[data-design] .bl-attr-toggle { width: 24px; height: 24px; }

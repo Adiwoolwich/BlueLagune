@@ -19,8 +19,8 @@ export type StationType =
   | "municipal"
   | "greywater";
 
-export type FeeKind = "free" | "paid" | "guest";
-export type HoursKind = "24h" | "daytime" | "seasonal" | "limited";
+export type FeeKind = "free" | "paid" | "guest" | "unknown";
+export type HoursKind = "24h" | "daytime" | "seasonal" | "limited" | "unknown";
 export type HoursCertainty = "exact" | "approx" | "unknown";
 export type ChemicalRule = "none" | "green-only" | "banned";
 export type DataSource = "osm" | "community" | "operator";
@@ -33,6 +33,7 @@ export type WeeklyHours = Record<DayKey, DayHours>;
 export type Station = {
   id: string;
   name: string;
+  country?: string;
   city: string;
   postalCode: string;
   state: string;
@@ -46,17 +47,20 @@ export type Station = {
   hoursNote?: string;
   hoursCertainty?: HoursCertainty;
   weeklyHours?: WeeklyHours;
-  cassette: boolean;
-  greywater: boolean;
-  freshwater: boolean;
-  hose: boolean;
-  lighting: boolean;
-  covered: boolean;
-  wheels: boolean;
+  cassette: boolean | null;
+  greywater: boolean | null;
+  freshwater: boolean | null;
+  hose?: boolean | null;
+  lighting?: boolean | null;
+  covered?: boolean | null;
+  wheels?: boolean | null;
   campsite?: boolean;
   chemical: ChemicalRule;
   lastVerified: string;
   source: DataSource;
+  license?: string;
+  sourceId?: string;
+  lastSynced?: string;
   description: string;
   rating?: number;
   reviewCount?: number;
@@ -117,7 +121,7 @@ export function getHoursCertainty(station: Station): HoursCertainty {
   if (station.hoursCertainty) return station.hoursCertainty;
   if (station.hours === "24h") return "exact";
   if (station.hoursNote && /\d/.test(station.hoursNote)) return "approx";
-  if (station.hours === "seasonal" || station.hours === "limited") return "unknown";
+  if (station.hours === "unknown" || station.hours === "seasonal" || station.hours === "limited") return "unknown";
   return "approx";
 }
 
@@ -139,6 +143,9 @@ export function formatDayHours(slot: DayHours): string {
 
 export function hoursSummary(station: Station): string {
   if (station.hours === "24h") return "Täglich rund um die Uhr";
+  if (station.hours === "unknown" && !station.weeklyHours) {
+    return station.hoursNote?.trim() || HOURS_LABEL.unknown;
+  }
   const week = resolveWeeklyHours(station);
   const first = week.mo;
   const uniform = DAY_ORDER.every((d) => formatDayHours(week[d]) === formatDayHours(first));
@@ -163,6 +170,7 @@ export const FEE_LABEL: Record<FeeKind, string> = {
   free: "Kostenlos",
   paid: "Gebühr",
   guest: "Nur Gäste / im Preis",
+  unknown: "Unbekannt",
 };
 
 export const HOURS_LABEL: Record<HoursKind, string> = {
@@ -170,6 +178,7 @@ export const HOURS_LABEL: Record<HoursKind, string> = {
   daytime: "Tagsüber",
   seasonal: "Saisonal",
   limited: "Eingeschränkt",
+  unknown: "Unbekannt",
 };
 
 export const CERTAINTY_LABEL: Record<HoursCertainty, string> = {
@@ -258,6 +267,7 @@ function minutesOf(hhmm: string): number {
 
 export function isOpenNow(station: Station, date = new Date()): boolean {
   if (station.statusOverride) return false;
+  if (station.hours === "unknown" && !station.weeklyHours && !parseHourRange(station.hoursNote)) return false;
   const m = date.getMonth();
   if (station.hours === "seasonal" && (m < 2 || m > 9)) return false;
   if (station.hours === "24h") return true;
@@ -336,12 +346,25 @@ export function canNavigateTo(s: {
   return isSensibleNavCoords(s.lat, s.lng);
 }
 
+export function formatStationMeta(state: string | undefined, typeLabelText: string): string {
+  return [state?.trim(), typeLabelText.trim()].filter(Boolean).join(" · ");
+}
+
+export function formatStationAddress(s: {
+  address?: string;
+  postalCode?: string;
+  city?: string;
+}): string {
+  const locality = [s.postalCode?.trim(), s.city?.trim()].filter(Boolean).join(" ");
+  return [s.address?.trim(), locality].filter(Boolean).join(", ");
+}
+
 export function fullAddress(s: {
   address?: string;
   postalCode?: string;
   city?: string;
   name?: string;
 }): string {
-  const line = [s.address, [s.postalCode, s.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const line = formatStationAddress(s);
   return line || (s.name ?? "");
 }

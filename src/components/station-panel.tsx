@@ -10,7 +10,7 @@ import { alongRouteKm, centerOfBounds, formatKm, haversineKm, inBounds } from ".
 import { reverseNominatim } from "../lib/nominatim";
 import { downloadGpx, downloadStationGpx } from "../lib/gpx";
 import { fetchDrivingRoute } from "../lib/osrm";
-import { canNavigateTo, deriveStatus, findCity, hasPreciseCoords, isHttpPhotoUrl, type Station } from "../lib/stations";
+import { canNavigateTo, deriveStatus, findCity, formatStationAddress, formatStationMeta, hasPreciseCoords, isHttpPhotoUrl, type Station } from "../lib/stations";
 import {
   allStations,
   CORRIDOR_OPTIONS,
@@ -22,7 +22,7 @@ import {
 } from "../lib/store";
 import { copyShareUrl, shareUrl } from "../lib/url-state";
 import { postReport } from "../lib/reports";
-import { feeLabel, hoursLine, t, typeLabel, useLang } from "../lib/i18n";
+import { countryLabel, feeLabel, hoursLine, t, typeLabel, useLang } from "../lib/i18n";
 import { cn } from "../lib/utils";
 import { useSatConsent, withSatConsent } from "../lib/sat-preview";
 import { SatConsentPrompt, SatPreview, SatPreviewAttribution } from "./sat-preview";
@@ -59,7 +59,8 @@ export function StationPanel({ stations }: { stations: Station[] }) {
   const panel = useAppStore((s) => s.panel);
   const selectedId = useAppStore((s) => s.selectedId);
   const extra = useAppStore((s) => s.extraStations);
-  const selected = allStations(extra).find((s) => s.id === selectedId);
+  const eu = useAppStore((s) => s.euStations);
+  const selected = allStations(extra, eu).find((s) => s.id === selectedId);
   let body: React.ReactNode;
   if (panel === "add") body = <AddStationForm />;
   else if (panel === "detail" && selected) body = <Detail station={selected} />;
@@ -187,7 +188,12 @@ const CHIP_KEYS: {
     | "chipHose"
     | "chipOk"
     | "chipDe"
-    | "chipNl";
+    | "chipNl"
+    | "chipFr"
+    | "chipAt"
+    | "chipCh"
+    | "chipEs"
+    | "chipIt";
   aria:
     | "ariaCassette"
     | "ariaGrey"
@@ -202,11 +208,21 @@ const CHIP_KEYS: {
     | "ariaHose"
     | "ariaOk"
     | "ariaDe"
-    | "ariaNl";
+    | "ariaNl"
+    | "ariaFr"
+    | "ariaAt"
+    | "ariaCh"
+    | "ariaEs"
+    | "ariaIt";
 }[] = [
   { key: "cassette", label: "chipCassette", aria: "ariaCassette" },
   { key: "countryDe", label: "chipDe", aria: "ariaDe" },
   { key: "countryNl", label: "chipNl", aria: "ariaNl" },
+  { key: "countryFr", label: "chipFr", aria: "ariaFr" },
+  { key: "countryAt", label: "chipAt", aria: "ariaAt" },
+  { key: "countryCh", label: "chipCh", aria: "ariaCh" },
+  { key: "countryEs", label: "chipEs", aria: "ariaEs" },
+  { key: "countryIt", label: "chipIt", aria: "ariaIt" },
   { key: "greywater", label: "chipGrey", aria: "ariaGrey" },
   { key: "freshwater", label: "chipFresh", aria: "ariaFresh" },
   { key: "feeFree", label: "chipFree", aria: "ariaFree" },
@@ -432,7 +448,7 @@ function StationList({ stations }: { stations: Station[] }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="truncate text-[16px] font-semibold leading-tight text-fg">
-                      {s.city}, {stationCountry(s) === "nl" ? t("countryNL") : t("countryDE")}
+                      {[s.city, countryLabel(stationCountry(s))].filter(Boolean).join(", ")}
                     </span>
                     {fav ? <Star className="size-3.5 shrink-0 fill-fg text-fg" /> : null}
                   </div>
@@ -673,6 +689,19 @@ function Detail({ station }: { station: Station }) {
     }
   }
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      // Überlagernde Dialoge/Menüs (inkl. Ebenen-Menü [data-k1-layers]) haben Vorrang.
+      if (document.querySelector('[role="dialog"][aria-modal="true"], [data-k1-layers]')) return;
+      e.preventDefault();
+      select(null);
+      setPanel("list");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [select, setPanel]);
+
   async function sendStatus(status: "ok" | "broken") {
     if (reportBusy) return;
     setReportBusy(true);
@@ -735,23 +764,28 @@ function Detail({ station }: { station: Station }) {
           />
         ) : null}
         <header>
-          <p className="text-xs tracking-wide text-muted uppercase">
-            {station.state} · {typeLabel(station.type)}
+          <p className="text-xs tracking-wide text-muted uppercase" data-bl-detail-meta>
+            {formatStationMeta(station.state, typeLabel(station.type))}
           </p>
           <h2 className="mt-1 text-2xl leading-tight font-semibold text-fg">{station.name}</h2>
-          <p className="mt-1 text-sm text-muted">
-            {station.address}, {station.postalCode} {station.city}
-          </p>
+          {formatStationAddress(station) ? (
+            <p className="mt-1 text-sm text-muted" data-bl-detail-addr>
+              {formatStationAddress(station)}
+            </p>
+          ) : null}
         </header>
         <div className="flex flex-wrap gap-2">
           <StatusBadge station={station} report={serverToLocal(station.id, live, reports[station.id])} />
-          {station.fee ? (
+          {station.fee && station.fee !== "unknown" ? (
             <span className="inline-flex h-6 items-center rounded-full bg-surface px-2.5 text-xs text-muted ring-1 ring-border">
               {feeLabel(station.fee)}
             </span>
           ) : (
-            <span className="inline-flex h-6 items-center rounded-full bg-surface px-2.5 text-xs text-subtle ring-1 ring-border">
-              {t("feeUnknown")}
+            <span
+              data-fee-state="unknown"
+              className="inline-flex h-6 items-center rounded-full bg-surface px-2.5 text-xs text-subtle ring-1 ring-border"
+            >
+              {feeLabel(station.fee)}
             </span>
           )}
           {km != null ? (
@@ -806,9 +840,17 @@ function Detail({ station }: { station: Station }) {
           ).map(([label, on]) => (
             <span
               key={label}
-              className={cn("rounded-md px-2 py-1 text-xs", on ? "bg-ok/12 text-ok" : "bg-surface-2 text-subtle")}
+              data-feature-state={on === true ? "yes" : on === false ? "no" : "unknown"}
+              className={cn(
+                "rounded-md px-2 py-1 text-xs",
+                on === true
+                  ? "bg-ok/12 text-ok"
+                  : on === false
+                    ? "bg-surface-2 text-subtle"
+                    : "bg-surface text-muted ring-1 ring-border/70",
+              )}
             >
-              {label}
+              {on === null || on === undefined ? `${label}: ${t("unknownVal")}` : label}
             </span>
           ))}
         </div>

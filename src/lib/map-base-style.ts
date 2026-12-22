@@ -104,11 +104,15 @@ export function baseStyle(scheme: "light" | "dark", pal?: Pal): StyleSpecificati
 }
 
 export const BASE_ATTRIBUTION =
-  '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Daten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+  'Daten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> (ODbL 1.0) · <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> (<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>) · <a href="/impressum#datenquellen">Impressum</a>';
 
-/** Sichtbare Basis-Attribution in der aktiven Sprache (i18n „attrData“); Quellnamen bleiben unverändert. */
+/** Sichtbare Basis-Attribution in der aktiven Sprache (DE/EN); Quellnamen & ODbL-1.0-Hinweis bleiben erhalten. */
 export function baseAttribution(): string {
-  return BASE_ATTRIBUTION.replace("Daten ©", `${t("attrData")} ©`);
+  const dataWord = t("attrData");
+  if (dataWord === "Data") {
+    return 'Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL 1.0) · <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> (<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>) · <a href="/impressum#datenquellen">Imprint</a>';
+  }
+  return BASE_ATTRIBUTION;
 }
 
 /** Satelliten-Attribution aus sat-source.ts lokalisieren: nur die deutschen Beiwörter („Satellit:“, „Namen“),

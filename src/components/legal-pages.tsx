@@ -31,6 +31,8 @@ export function ImpressumPage() {
   useLang();
   const odr = t("imprintOdrP", { url: "https://ec.europa.eu/consumers/odr" });
   const [odrBefore, odrAfter] = odr.split("https://ec.europa.eu/consumers/odr");
+  const osmUrl = "https://www.openstreetmap.org/copyright";
+  const [osmBefore, osmAfter] = t("imprintSourcesOsmP").split(osmUrl);
   return (
     <Shell kicker={t("legalKicker")} title={t("imprintTitle")}>
       <p>{t("imprintP1")}</p>
@@ -56,6 +58,17 @@ export function ImpressumPage() {
       <p>{t("imprintResponsibleP", { name: LEGAL.operatorName || t("imprintOperator") })}</p>
       <h2>{t("imprintLiability")}</h2>
       <p>{t("imprintLiabilityP")}</p>
+      <section id="datenquellen" aria-labelledby="datenquellen-h" data-bl-odbl-sources>
+        <h2 id="datenquellen-h">{t("imprintSourcesTitle")}</h2>
+        <p>
+          {osmBefore}
+          <a href={osmUrl} rel="noopener noreferrer" target="_blank">
+            {osmUrl}
+          </a>
+          {osmAfter}
+        </p>
+        <p>{t("imprintSourcesEuP")}</p>
+      </section>
       <h2>{t("imprintOdr")}</h2>
       <p>
         {odrBefore}

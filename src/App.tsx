@@ -13,6 +13,14 @@ import { FeedbackPage } from "./components/feedback-form";
 import { DUMP_STATIONS, hasPreciseCoords } from "./lib/stations";
 import { allStations, applyFilters, useAppStore } from "./lib/store";
 import { inBounds } from "./lib/geo";
+import {
+  EU_WAVE1_COUNTRIES,
+  euCountriesForBounds,
+  euCountriesForQuery,
+  euCountryForStationId,
+  loadEuCountry,
+  type EuCountryCode,
+} from "./lib/eu-loader";
 import { parseUrl } from "./lib/url-state";
 import { fetchReports } from "./lib/reports";
 import { t, useLang } from "./lib/i18n";
@@ -35,10 +43,11 @@ function useFilteredStations() {
   const routePath = useAppStore((s) => s.routePath);
   const corridorKm = useAppStore((s) => s.corridorKm);
   const extraStations = useAppStore((s) => s.extraStations);
+  const euStations = useAppStore((s) => s.euStations);
   const serverReports = useAppStore((s) => s.serverReports);
   return useMemo(
     () =>
-      applyFilters(allStations(extraStations), {
+      applyFilters(allStations(extraStations, euStations), {
         query,
         filters,
         reports,
@@ -48,7 +57,7 @@ function useFilteredStations() {
         routePath,
         corridorKm,
       }),
-    [query, filters, reports, serverReports, userPos, route, routePath, corridorKm, extraStations],
+    [query, filters, reports, serverReports, userPos, route, routePath, corridorKm, extraStations, euStations],
   );
 }
 
@@ -215,6 +224,48 @@ function MapApp() {
   const [guide, setGuide] = useState(false);
   const routePath = useAppStore((s) => s.routePath);
   const bounds = useAppStore((s) => s.bounds);
+  const selectedId = useAppStore((s) => s.selectedId);
+  const query = useAppStore((s) => s.query);
+  const filters = useAppStore((s) => s.filters);
+  const euStations = useAppStore((s) => s.euStations);
+  const setEuCountryStations = useAppStore((s) => s.setEuCountryStations);
+
+  useEffect(() => {
+    const needed = new Set<EuCountryCode>();
+    const filterMap: Record<EuCountryCode, boolean> = {
+      fr: filters.countryFr,
+      at: filters.countryAt,
+      ch: filters.countryCh,
+      es: filters.countryEs,
+      it: filters.countryIt,
+    };
+    if (bounds) {
+      for (const cc of euCountriesForBounds(bounds)) {
+        if (filterMap[cc]) needed.add(cc);
+      }
+    }
+    const idCc = euCountryForStationId(selectedId ?? initial.id);
+    if (idCc) needed.add(idCc);
+    for (const cc of euCountriesForQuery(query)) {
+      if (filterMap[cc]) needed.add(cc);
+    }
+    if (!filters.countryDe && !filters.countryNl) {
+      for (const cc of EU_WAVE1_COUNTRIES) {
+        if (filterMap[cc]) needed.add(cc);
+      }
+    }
+    let cancelled = false;
+    for (const cc of needed) {
+      if (euStations[cc]) continue;
+      void loadEuCountry(cc).then((list) => {
+        if (!cancelled && list.length > 0) setEuCountryStations(cc, list);
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [bounds, selectedId, initial.id, query, filters, euStations, setEuCountryStations]);
+
   const inViewCount = useMemo(() => {
     if (!bounds) return stations.filter(hasPreciseCoords).length;
     return stations.filter((s) => hasPreciseCoords(s) && inBounds(s, bounds)).length;

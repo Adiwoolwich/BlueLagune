@@ -15,6 +15,7 @@ import {
   type MapBounds,
 } from "./geo";
 import type { RoutePath } from "./osrm";
+import type { EuCountryCode } from "./eu-loader";
 
 export type Filters = {
   cassette: boolean;
@@ -27,6 +28,11 @@ export type Filters = {
   feeGuest: boolean;
   countryDe: boolean;
   countryNl: boolean;
+  countryFr: boolean;
+  countryAt: boolean;
+  countryCh: boolean;
+  countryEs: boolean;
+  countryIt: boolean;
   openNow: boolean;
   h24: boolean;
   hose: boolean;
@@ -65,6 +71,11 @@ export const defaultFilters: Filters = {
   feeGuest: false,
   countryDe: true,
   countryNl: true,
+  countryFr: true,
+  countryAt: true,
+  countryCh: true,
+  countryEs: true,
+  countryIt: true,
   openNow: false,
   h24: false,
   hose: false,
@@ -94,6 +105,7 @@ type AppState = {
   mapGesture: number;
   panel: "list" | "detail" | "saved" | "route" | "add";
   extraStations: Station[];
+  euStations: Partial<Record<EuCountryCode, Station[]>>;
   sheet: "peek" | "mid" | "full";
   /** Gerüst (?design=*): im Karussell fokussierte Station (Fly-to, ohne Detail zu öffnen). */
   focusId: string | null;
@@ -125,6 +137,7 @@ type AppState = {
   setListSort: (s: AppState["listSort"]) => void;
   setFiltersOpen: (on: boolean) => void;
   setExtraStations: (list: Station[]) => void;
+  setEuCountryStations: (cc: EuCountryCode, list: Station[]) => void;
   addStation: (station: Station) => void;
   removeExtraStation: (id: string) => void;
   setServerReports: (reports: Record<string, ServerReport>) => void;
@@ -152,6 +165,7 @@ export const useAppStore = create<AppState>()(
       mapGesture: 0,
       panel: "list",
       extraStations: [],
+      euStations: {},
       sheet: "mid",
       focusId: null,
       setFocus: (focusId) => set({ focusId }),
@@ -204,6 +218,10 @@ export const useAppStore = create<AppState>()(
       setListSort: (listSort) => set({ listSort }),
       setFiltersOpen: (filtersOpen) => set({ filtersOpen }),
       setExtraStations: (extraStations) => set({ extraStations }),
+      setEuCountryStations: (cc, list) =>
+        set((state) => ({
+          euStations: { ...state.euStations, [cc]: list },
+        })),
       addStation: (station) => {
         const list = get().extraStations.filter((s) => s.id !== station.id);
         set({
@@ -280,7 +298,13 @@ export const DE_STATES = new Set([
   "Thüringen",
 ]);
 
-export function stationCountry(s: Station): "de" | "nl" {
+export type StationCountryCode = "de" | "nl" | "fr" | "at" | "ch" | "es" | "it";
+
+export function stationCountry(s: Station): StationCountryCode {
+  const c = s.country?.toLowerCase();
+  if (c === "de" || c === "nl" || c === "fr" || c === "at" || c === "ch" || c === "es" || c === "it") {
+    return c;
+  }
   if (NL_STATES.has(s.state)) return "nl";
   return "de";
 }
@@ -289,14 +313,35 @@ export function stationCountry(s: Station): "de" | "nl" {
 export function stationLayer(s: Station): "campsite" | "automat" | "cassette" | null {
   if (s.type === "camperclean") return "automat";
   if (isCampsite(s)) return "campsite";
-  if (s.cassette) return "cassette";
+  if (s.cassette === true) return "cassette";
+  // OSM dump stations without explicit chemical_toilet subtag (cassette === null) belong to the standard dump layer unless typed as greywater-only.
+  if (s.cassette === null && s.type !== "greywater") return "cassette";
   return null;
 }
 
-export function allStations(extra: Station[] = []): Station[] {
-  if (extra.length === 0) return STATIONS;
+export function allStations(
+  extra: Station[] = [],
+  eu?: Partial<Record<EuCountryCode, Station[]>>,
+): Station[] {
+  const euLists = eu ? Object.values(eu).filter((a): a is Station[] => Boolean(a && a.length)) : [];
+  if (extra.length === 0 && euLists.length === 0) return STATIONS;
   const seen = new Set(STATIONS.map((s) => s.id));
-  return [...STATIONS, ...extra.filter((s) => !seen.has(s.id))];
+  const out = [...STATIONS];
+  for (const list of euLists) {
+    for (const s of list) {
+      if (!seen.has(s.id)) {
+        seen.add(s.id);
+        out.push(s);
+      }
+    }
+  }
+  for (const s of extra) {
+    if (!seen.has(s.id)) {
+      seen.add(s.id);
+      out.push(s);
+    }
+  }
+  return out;
 }
 
 export function serverToLocal(
@@ -332,6 +377,11 @@ export function applyFilters(
     const country = stationCountry(s);
     if (country === "de" && !f.countryDe) return false;
     if (country === "nl" && !f.countryNl) return false;
+    if (country === "fr" && !f.countryFr) return false;
+    if (country === "at" && !f.countryAt) return false;
+    if (country === "ch" && !f.countryCh) return false;
+    if (country === "es" && !f.countryEs) return false;
+    if (country === "it" && !f.countryIt) return false;
     const layer = stationLayer(s);
     if (layer === "campsite" && !f.campsite) return false;
     // CamperClean is an overlay: automats appear in addition to cassette dumps.
@@ -340,9 +390,10 @@ export function applyFilters(
     // Greywater-only (cassette=false, layer null): hidden in default cassette view,
     // shown when the greywater chip is on.
     if (layer === null) {
-      if (!(f.greywater && s.greywater)) return false;
+      if (!(f.greywater && s.greywater === true)) return false;
     }
-    if (f.freshwater && !s.freshwater) return false;
+    if (f.greywater && layer !== null && s.greywater !== true) return false;
+    if (f.freshwater && s.freshwater !== true) return false;
     if (feeOn) {
       const ok =
         (s.fee === "free" && f.feeFree) ||
@@ -350,7 +401,7 @@ export function applyFilters(
         (s.fee === "guest" && f.feeGuest);
       if (!ok) return false;
     }
-    if (f.hose && !s.hose) return false;
+    if (f.hose && s.hose !== true) return false;
     if (f.h24 && s.hours !== "24h") return false;
     const report = serverToLocal(s.id, state.serverReports[s.id], state.reports[s.id]);
     if (f.openNow) {
@@ -379,7 +430,11 @@ export function applyFilters(
   });
 }
 
-export function getStation(id: string | null, extra: Station[] = []): Station | undefined {
+export function getStation(
+  id: string | null,
+  extra: Station[] = [],
+  eu?: Partial<Record<EuCountryCode, Station[]>>,
+): Station | undefined {
   if (!id) return undefined;
-  return allStations(extra).find((s) => s.id === id);
+  return allStations(extra, eu).find((s) => s.id === id);
 }

@@ -86,7 +86,7 @@ const GROUPS: { title: keyof typeof K; items: { key: keyof Filters; label: Param
   { title: "gEquip", items: [{ key: "cassette", label: "chipCassette" }, { key: "greywater", label: "chipGrey" }, { key: "freshwater", label: "chipFresh" }, { key: "hose", label: "chipHose" }, { key: "camperclean", label: "chipCc" }] },
   { title: "gTime", items: [{ key: "openNow", label: "chipOpen" }, { key: "h24", label: "chip24" }] },
   { title: "gCost", items: [{ key: "feeFree", label: "chipFree" }, { key: "feePaid", label: "chipPaid" }, { key: "feeGuest", label: "chipGuest" }] },
-  { title: "gPlace", items: [{ key: "countryDe", label: "chipDe" }, { key: "countryNl", label: "chipNl" }, { key: "campsite", label: "chipCamp" }, { key: "confirmed", label: "chipOk" }] },
+  { title: "gPlace", items: [{ key: "countryDe", label: "chipDe" }, { key: "countryNl", label: "chipNl" }, { key: "countryFr", label: "chipFr" }, { key: "countryAt", label: "chipAt" }, { key: "countryCh", label: "chipCh" }, { key: "countryEs", label: "chipEs" }, { key: "countryIt", label: "chipIt" }, { key: "campsite", label: "chipCamp" }, { key: "confirmed", label: "chipOk" }] },
 ];
 const RADII = [0, 5, 10, 20, 50, 100];
 
@@ -416,7 +416,14 @@ function MoreSheet({ onClose, onPanel, onGuide, onLanding, offlineOpen }: { onCl
           <p className="k1-group-title">{k("secLegal", lang)}</p>
           <a className="k1-row" href="/impressum">{k("imprint", lang)}</a>
           <a className="k1-row" href="/feedback">{k("feedback", lang)}</a>
-          <p className="k1-attr">{k("attr", lang)}</p>
+          <p className="k1-attr" data-k1-odbl-attr>
+            {t("attrFooterLead")}{" "}
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+              {t("attrFooterOsm")}
+            </a>{" "}
+            {t("attrFooterMid")}{" "}
+            <a href="/impressum#datenquellen">{t("footerImprint")}</a>
+          </p>
         </div>
       </div>
     </section>
@@ -531,7 +538,8 @@ export function Konzept1Shell(props: ShellProps) {
   const setPanel = useAppStore((s) => s.setPanel);
   const selectedId = useAppStore((s) => s.selectedId);
   const extra = useAppStore((s) => s.extraStations);
-  const selected = selectedId ? allStations(extra).find((s) => s.id === selectedId) : undefined;
+  const eu = useAppStore((s) => s.euStations);
+  const selected = selectedId ? allStations(extra, eu).find((s) => s.id === selectedId) : undefined;
   const [tab, setTab] = useState<Tab>(offlineOpen ? "mehr" : "karte");
   const [search, setSearch] = useState(false);
   const [sub, setSub] = useState<"route" | "add" | "details" | null>(null);
@@ -552,6 +560,8 @@ export function Konzept1Shell(props: ShellProps) {
     if (selectedId) {
       setTab("karte");
       setSub(null);
+    } else {
+      setSub((cur) => (cur === "details" ? null : cur));
     }
   }, [selectedId]);
 

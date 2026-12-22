@@ -7,7 +7,7 @@ import { GoogleMapsButton } from "../google-maps-button";
 import { StatusBadge } from "../status-badge";
 import { allStations, useAppStore, type Filters, type MapView } from "../../lib/store";
 import { centerOfBounds, formatKm, haversineKm, inBounds } from "../../lib/geo";
-import { hasPreciseCoords, type Station } from "../../lib/stations";
+import { formatStationAddress, hasPreciseCoords, type Station } from "../../lib/stations";
 import { copyShareUrl, shareUrl } from "../../lib/url-state";
 import { postReport } from "../../lib/reports";
 import { feeLabel, plural, t, typeLabel, useLang } from "../../lib/i18n";
@@ -302,6 +302,23 @@ export function DetailCard({ station, onMore, inline, sat }: { station: Station;
   const [reporting, setReporting] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const fav = favorites.includes(station.id);
+  const addrLine = formatStationAddress(station);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      // Überlagernde Dialoge/Menüs (inkl. Ebenen-Menü [data-k1-layers], Suche, Modale) haben immer Vorrang — unabhängig von der Listener-Reihenfolge.
+      if (document.querySelector('[role="dialog"][aria-modal="true"], [data-k1-layers]')) return;
+      e.preventDefault();
+      if (reporting) {
+        setReporting(false);
+        return;
+      }
+      select(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [reporting, select]);
 
   async function share() {
     const url = shareUrl({ ...mapView, id: station.id, filters, query });
@@ -331,7 +348,7 @@ export function DetailCard({ station, onMore, inline, sat }: { station: Station;
         <div className="min-w-0">
           <p className="bl-g-kicker">{typeLabel(station.type)}</p>
           <h2 className="bl-g-title">{station.name}</h2>
-          <p className="bl-g-card-sub">{[station.address, [station.postalCode, station.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</p>
+          {addrLine ? <p className="bl-g-card-sub">{addrLine}</p> : null}
         </div>
         <div className="bl-g-detail-actions">
           <button type="button" className="bl-g-icon" aria-pressed={fav} aria-label={tx("save", lang)} onClick={() => toggleFavorite(station.id)}>
