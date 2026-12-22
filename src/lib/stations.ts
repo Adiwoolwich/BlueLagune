@@ -23,7 +23,7 @@ export type FeeKind = "free" | "paid" | "guest";
 export type HoursKind = "24h" | "daytime" | "seasonal" | "limited";
 export type HoursCertainty = "exact" | "approx" | "unknown";
 export type ChemicalRule = "none" | "green-only" | "banned";
-export type DataSource = "osm" | "bordatlas" | "community" | "operator";
+export type DataSource = "osm" | "community" | "operator";
 export type TrustStatus = "confirmed" | "stale" | "broken" | "closed" | "unknown";
 
 export type DayKey = "mo" | "tu" | "we" | "th" | "fr" | "sa" | "su";
@@ -180,7 +180,6 @@ export const CERTAINTY_LABEL: Record<HoursCertainty, string> = {
 
 export const SOURCE_LABEL: Record<DataSource, string> = {
   osm: "OpenStreetMap",
-  bordatlas: "Bordatlas",
   community: "Community",
   operator: "Betreiber",
 };
@@ -246,7 +245,7 @@ export function trustScore(station: Station, report?: LocalReport): number {
   if (status === "unknown") score = 40;
   if (status === "closed") score = 20;
   if (status === "broken") score = 8;
-  if (station.source === "operator" || station.source === "bordatlas") score += 6;
+  if (station.source === "operator") score += 6;
   if ((station.rating ?? 0) >= 4.4) score += 4;
   if (reportKind(report) === "dirty") score -= 10;
   return Math.max(0, Math.min(99, Math.round(score)));
