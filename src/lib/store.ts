@@ -33,6 +33,10 @@ export type Filters = {
   countryCh: boolean;
   countryEs: boolean;
   countryIt: boolean;
+  countryNo: boolean;
+  countrySe: boolean;
+  countryDk: boolean;
+  countryBe: boolean;
   openNow: boolean;
   h24: boolean;
   hose: boolean;
@@ -76,6 +80,10 @@ export const defaultFilters: Filters = {
   countryCh: true,
   countryEs: true,
   countryIt: true,
+  countryNo: true,
+  countrySe: true,
+  countryDk: true,
+  countryBe: true,
   openNow: false,
   h24: false,
   hose: false,
@@ -298,11 +306,23 @@ export const DE_STATES = new Set([
   "Thüringen",
 ]);
 
-export type StationCountryCode = "de" | "nl" | "fr" | "at" | "ch" | "es" | "it";
+export type StationCountryCode = "de" | "nl" | "fr" | "at" | "ch" | "es" | "it" | "no" | "se" | "dk" | "be";
 
 export function stationCountry(s: Station): StationCountryCode {
   const c = s.country?.toLowerCase();
-  if (c === "de" || c === "nl" || c === "fr" || c === "at" || c === "ch" || c === "es" || c === "it") {
+  if (
+    c === "de" ||
+    c === "nl" ||
+    c === "fr" ||
+    c === "at" ||
+    c === "ch" ||
+    c === "es" ||
+    c === "it" ||
+    c === "no" ||
+    c === "se" ||
+    c === "dk" ||
+    c === "be"
+  ) {
     return c;
   }
   if (NL_STATES.has(s.state)) return "nl";
@@ -382,6 +402,10 @@ export function applyFilters(
     if (country === "ch" && !f.countryCh) return false;
     if (country === "es" && !f.countryEs) return false;
     if (country === "it" && !f.countryIt) return false;
+    if (country === "no" && !f.countryNo) return false;
+    if (country === "se" && !f.countrySe) return false;
+    if (country === "dk" && !f.countryDk) return false;
+    if (country === "be" && !f.countryBe) return false;
     const layer = stationLayer(s);
     if (layer === "campsite" && !f.campsite) return false;
     // CamperClean is an overlay: automats appear in addition to cassette dumps.

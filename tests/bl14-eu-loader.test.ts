@@ -8,13 +8,12 @@ import {
   euCountryForStationId,
   loadEuCountry,
   resetEuLoaderCache,
-  type EuCountryCode,
 } from "../src/lib/eu-loader";
 import { isSensibleNavCoords } from "../src/lib/geo";
 import { allStations } from "../src/lib/store";
 import { STATIONS, type Station } from "../src/lib/stations";
 
-const EXPECTED_COUNTS: Record<EuCountryCode, number> = {
+const EXPECTED_COUNTS: Record<(typeof EU_WAVE1_COUNTRIES)[number], number> = {
   fr: 4660,
   at: 251,
   ch: 263,

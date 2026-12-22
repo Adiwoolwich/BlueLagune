@@ -14,7 +14,7 @@ import { DUMP_STATIONS, hasPreciseCoords } from "./lib/stations";
 import { allStations, applyFilters, useAppStore } from "./lib/store";
 import { inBounds } from "./lib/geo";
 import {
-  EU_WAVE1_COUNTRIES,
+  EU_COUNTRIES,
   euCountriesForBounds,
   euCountriesForQuery,
   euCountryForStationId,
@@ -238,6 +238,10 @@ function MapApp() {
       ch: filters.countryCh,
       es: filters.countryEs,
       it: filters.countryIt,
+      no: filters.countryNo,
+      se: filters.countrySe,
+      dk: filters.countryDk,
+      be: filters.countryBe,
     };
     if (bounds) {
       for (const cc of euCountriesForBounds(bounds)) {
@@ -250,7 +254,7 @@ function MapApp() {
       if (filterMap[cc]) needed.add(cc);
     }
     if (!filters.countryDe && !filters.countryNl) {
-      for (const cc of EU_WAVE1_COUNTRIES) {
+      for (const cc of EU_COUNTRIES) {
         if (filterMap[cc]) needed.add(cc);
       }
     }

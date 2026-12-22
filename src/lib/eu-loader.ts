@@ -2,7 +2,9 @@ import type { MapBounds } from "./geo";
 import type { Station } from "./stations";
 
 export const EU_WAVE1_COUNTRIES = ["fr", "at", "ch", "es", "it"] as const;
-export type EuCountryCode = (typeof EU_WAVE1_COUNTRIES)[number];
+export const EU_WAVE2_COUNTRIES = ["no", "se", "dk", "be"] as const;
+export const EU_COUNTRIES = [...EU_WAVE1_COUNTRIES, ...EU_WAVE2_COUNTRIES] as const;
+export type EuCountryCode = (typeof EU_COUNTRIES)[number];
 
 export type EuCountryMeta = {
   code: EuCountryCode;
@@ -57,6 +59,34 @@ export const EU_COUNTRY_META: Record<EuCountryCode, EuCountryMeta> = {
     license: "ODbL-1.0",
     boxes: [{ south: 36.5, west: 6.5, north: 47.2, east: 18.7 }],
   },
+  no: {
+    code: "no",
+    assetPath: "/data/stations-no-osm.json",
+    source: "osm",
+    license: "ODbL-1.0",
+    boxes: [{ south: 57.9, west: 4.4, north: 71.3, east: 31.2 }],
+  },
+  se: {
+    code: "se",
+    assetPath: "/data/stations-se-osm.json",
+    source: "osm",
+    license: "ODbL-1.0",
+    boxes: [{ south: 55.0, west: 10.5, north: 69.2, east: 24.5 }],
+  },
+  dk: {
+    code: "dk",
+    assetPath: "/data/stations-dk-osm.json",
+    source: "osm",
+    license: "ODbL-1.0",
+    boxes: [{ south: 54.5, west: 7.9, north: 57.9, east: 15.3 }],
+  },
+  be: {
+    code: "be",
+    assetPath: "/data/stations-be-osm.json",
+    source: "osm",
+    license: "ODbL-1.0",
+    boxes: [{ south: 49.4, west: 2.4, north: 51.6, east: 6.5 }],
+  },
 };
 
 export function boundsIntersect(a: MapBounds, b: MapBounds): boolean {
@@ -64,12 +94,12 @@ export function boundsIntersect(a: MapBounds, b: MapBounds): boolean {
 }
 
 export function euCountriesForBounds(bounds: MapBounds): EuCountryCode[] {
-  return EU_WAVE1_COUNTRIES.filter((cc) =>
+  return EU_COUNTRIES.filter((cc) =>
     EU_COUNTRY_META[cc].boxes.some((box) => boundsIntersect(bounds, box)),
   );
 }
 
-const OSM_ID_RE = /^osm-(fr|at|ch|es|it)-/i;
+const OSM_ID_RE = /^osm-(fr|at|ch|es|it|no|se|dk|be)-/i;
 
 export function euCountryForStationId(id: string | null | undefined): EuCountryCode | null {
   if (!id) return null;
@@ -83,6 +113,10 @@ const QUERY_HINTS: Record<EuCountryCode, readonly string[]> = {
   ch: ["schweiz", "switzerland", "suisse", "svizzera", "zürich", "zurich", "genf", "geneva", "basel", "bern", "luzern", "lugano"],
   es: ["spanien", "spain", "espana", "españa", "madrid", "barcelona", "valencia", "sevilla", "malaga", "málaga", "mallorca", "teneriffa", "tenerife", "kanaren", "bilbao", "alicante"],
   it: ["italien", "italy", "italia", "rom", "roma", "rome", "mailand", "milano", "milan", "venedig", "venezia", "florenz", "firenze", "neapel", "napoli", "bozen", "gardasee", "sizilien", "sardinien", "palermo"],
+  no: ["norwegen", "norway", "norge", "oslo", "bergen", "trondheim", "stavanger", "tromsø", "tromso", "lofoten", "nordkap", "nordkapp", "vardø", "vardo"],
+  se: ["schweden", "sweden", "sverige", "stockholm", "göteborg", "goteborg", "gothenburg", "malmö", "malmo", "uppsala", "kiruna", "gotland"],
+  dk: ["dänemark", "daenemark", "denmark", "danmark", "kopenhagen", "copenhagen", "københavn", "aarhus", "odense", "aalborg", "bornholm", "jütland", "jutland"],
+  be: ["belgien", "belgium", "belgique", "belgië", "belgie", "brüssel", "bruessel", "brussels", "bruxelles", "antwerpen", "antwerp", "brügge", "bruegge", "bruges", "gent", "ghent", "lüttich", "liege", "ostende"],
 };
 
 export function euCountriesForQuery(query: string): EuCountryCode[] {
@@ -91,7 +125,7 @@ export function euCountriesForQuery(query: string): EuCountryCode[] {
   const fromId = euCountryForStationId(q);
   if (fromId) return [fromId];
   const out: EuCountryCode[] = [];
-  for (const cc of EU_WAVE1_COUNTRIES) {
+  for (const cc of EU_COUNTRIES) {
     if (q === cc || QUERY_HINTS[cc].some((h) => q.includes(h))) {
       out.push(cc);
     }
