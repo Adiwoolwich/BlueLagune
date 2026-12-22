@@ -29,7 +29,7 @@ new_sqlite_classes = ["VisitorCounter"]
 
 [[send_email]]
 name = "EMAIL"
-destination_address = "woolwichvcc@gmail.com"
+destination_address = "adiwolf86@mail.grokbot.com"
 
 [vars]
 ACCESS_TEAM_DOMAIN = "cool-queen-973f.cloudflareaccess.com"

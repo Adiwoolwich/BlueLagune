@@ -58,11 +58,13 @@ describe("C1: BL-7/BL-23 Kontakt-E-Mail", () => {
     expect(src).not.toContain("kontakt@blue-lagune.com");
   });
 
-  it("Feedback-Ziel in worker.ts und wrangler.toml bleibt unverändert bis CF-Verify", () => {
+  it("Feedback-Ziel /api/feedback: worker.ts und wrangler.toml nutzen adiwolf86@mail.grokbot.com (CF-verifiziert 22.12.2026), nicht mehr die Alt-Adresse", () => {
     const wSrc = readFileSync("worker.ts", "utf8");
     const wrSrc = readFileSync("wrangler.toml", "utf8");
-    expect(wSrc).toContain('const FEEDBACK_TO = "woolwichvcc@gmail.com";');
-    expect(wrSrc).toContain('destination_address = "woolwichvcc@gmail.com"');
+    expect(wSrc).toContain('const FEEDBACK_TO = "adiwolf86@mail.grokbot.com";');
+    expect(wrSrc).toContain('destination_address = "adiwolf86@mail.grokbot.com"');
+    expect(wSrc).not.toContain("woolwichvcc@gmail.com");
+    expect(wrSrc).not.toContain("woolwichvcc@gmail.com");
   });
 });
 

@@ -149,7 +149,7 @@ async function countVisit(env: Env, ip: string | null): Promise<void> {
 
 
 
-const FEEDBACK_TO = "woolwichvcc@gmail.com";
+const FEEDBACK_TO = "adiwolf86@mail.grokbot.com";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function corsHeaders(): Record<string, string> {
