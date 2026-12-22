@@ -26,21 +26,20 @@ test("Desktop 1280: Panel links mit Suche, Tabs als Navigation und Liste; Karte 
   await page.locator('[data-k1-tab="mehr"]').click();
   const more = await box(page, "[data-k1-more]");
   expect(more.x + more.width).toBeLessThanOrEqual(401);
-  await expect(page.locator("[data-k1-pro-chip]")).toBeVisible();
-  const chip = await box(page, "[data-k1-pro-chip]");
-  expect(chip.x).toBeGreaterThan(400);
+  await expect(page.locator("[data-k1-pro-chip]")).toHaveCount(0);
 });
 
-test("Pro-Chip auf der Karte sichtbar (390 und 1280) und öffnet den Pro-Tab", async ({ page }) => {
+test("Pro-Chip auf der Karte entfernt (BL-21); Pro-Tab in der Tab-Leiste öffnet den Pro-Tab (390 und 1280)", async ({ page }) => {
   for (const w of [390, 1280]) {
     await open(page, w);
-    const chip = page.locator("[data-k1-pro-chip]");
-    await expect(chip).toBeVisible();
-    const b = (await chip.boundingBox())!;
+    await expect(page.locator("[data-k1-pro-chip]")).toHaveCount(0);
+    const tabBtn = page.locator('[data-k1-tab="pro"]');
+    await expect(tabBtn).toBeVisible();
+    const b = (await tabBtn.boundingBox())!;
     expect(b.height).toBeGreaterThanOrEqual(43.5);
-    await chip.click();
+    await tabBtn.click();
     await expect(page.locator("[data-k1-pro]")).toBeVisible();
-    await expect(page.locator('[data-k1-tab="pro"]')).toHaveAttribute("aria-current", "page");
+    await expect(tabBtn).toHaveAttribute("aria-current", "page");
   }
 });
 
@@ -71,12 +70,20 @@ test("Suche 390: „In meiner Nähe“ ohne Überlappung, Tippziel ≥ 44 px; zu
   expect(await page.evaluate(() => localStorage.getItem("bl-recent-q"))).toBeNull();
 });
 
-test("Klarheit ist sichtbar als Platzhalter markiert und läuft über die Einwilligung", async ({ page }) => {
+test("Ebenen vereinfacht: genau Straßenkarte + 1 Satellit, kein Klarheit-Platzhalter (BL-19/BL-20)", async ({ page }) => {
   await open(page, 390);
   await page.locator("[data-bl-sat-allow]").click();
   await page.locator("[data-bl-layers]").click();
-  await expect(page.locator("[data-k1-layers] [data-k1-placeholder]")).toHaveText("Platzhalter");
-  await page.locator("[data-k1-layers] button", { hasText: "Klarheit" }).click();
-  await expect(page.locator("[data-k1-clarity-note]")).toContainText("Platzhalter");
-  expect(await page.evaluate(() => document.documentElement.dataset.clarity)).toBe("1");
+  await expect(page.locator("[data-k1-layers]")).toBeVisible();
+  const tiles = page.locator("[data-k1-layers] [data-k1-layer]");
+  await expect(tiles).toHaveCount(2);
+  await expect(tiles.nth(0)).toContainText("Straßenkarte");
+  await expect(tiles.nth(1)).toContainText("Satellit");
+  await expect(page.locator("[data-k1-layers] [data-k1-placeholder]")).toHaveCount(0);
+  await expect(page.locator("[data-k1-clarity-note]")).toHaveCount(0);
+  await expect(page.locator("[data-k1-layers] button", { hasText: "Klarheit" })).toHaveCount(0);
+  await tiles.nth(1).click();
+  await expect(tiles.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-k1-layers]")).toHaveCount(0);
 });

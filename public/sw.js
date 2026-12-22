@@ -11,7 +11,7 @@ const NO_CACHE_HOSTS = ["arcgis.com", "arcgisonline.com", "tiles.maps.eox.at"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(APP).then((cache) => cache.addAll(["/", "/index.html", "/favicon.svg"]).catch(() => undefined)),
+    caches.open(APP).then((cache) => cache.addAll(["/", "/index.html", "/favicon.svg", "/manifest.webmanifest", "/icon-192.png", "/apple-touch-icon.png"]).catch(() => undefined)),
   );
   self.skipWaiting();
 });
@@ -65,7 +65,7 @@ async function tileResponse(req) {
 }
 
 function isAsset(url) {
-  return /\.(js|css|png|jpe?g|svg|ico|webp|woff2?|json|map)$/i.test(url.pathname);
+  return /\.(js|css|png|jpe?g|svg|ico|webp|woff2?|json|webmanifest|map)$/i.test(url.pathname);
 }
 
 async function appResponse(req) {
