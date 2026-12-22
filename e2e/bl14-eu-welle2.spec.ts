@@ -157,6 +157,7 @@ test.describe("BL-14: EU-Paket Welle 2 (NO, SE, DK, BE) — Offline-Smoke & Regr
       );
       expect(overflow, `overflow ${m.width}x${m.height} ${m.scheme}`).toBeLessThanOrEqual(0);
 
+      await expect(page.locator(".leaflet-control-attribution")).toContainText("ODbL 1.0", { timeout: 10000 });
       const attrCheck = await page.evaluate(() => {
         const el = document.querySelector<HTMLElement>(".leaflet-control-attribution");
         if (!el) return null;
