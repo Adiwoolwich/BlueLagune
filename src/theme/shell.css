@@ -387,6 +387,9 @@
   :root[data-k="1"] .k1-tools { top: max(calc(var(--bl-g-top-h) + 4px), var(--k1-feedback-top, 0px)); bottom: auto; right: calc(12px + env(safe-area-inset-right, 0px)); }
   :root[data-k="1"] .k1-feedback-btn { top: max(calc(var(--bl-g-top-h) + 4px), var(--k1-feedback-top, 0px)); left: auto; right: calc(12px + env(safe-area-inset-right, 0px) + 58px); }
   /* Cringe 379b0d2 SOLL-B: Ebenen-Menü als Overlay links neben Leiste und Feedback-Button (Feedback ≈ 113 px) – kein Spaltenfluss. */
+  /* Cringe d1b9a43 SOLL-1: Offline-Hinweis rechts neben der Stations-Card (16 + 380 + 12 px), innerhalb der rechten Safe-Area. */
+  :root[data-k="1"] .k1-top { z-index: 32; } /* über dem Karussell-Container (z 30, später im DOM), sonst verdeckt er den Hinweistext */
+  :root[data-k="1"] .k1-top [data-bl-offline-note] { position: absolute !important; top: calc(max(10px, env(safe-area-inset-top)) + 64px); left: 408px; right: calc(12px + env(safe-area-inset-right, 0px)); max-width: none !important; margin: 0 !important; }
   :root[data-k="1"] .k1-tools > .k1-layers { position: absolute; top: 0; right: calc(100% + 10px + 113px + 10px); }
 }
 /* Cringe 379b0d2 KANN-C: Desktop – Offline-Hinweis rechts neben der Seitenleiste statt unter der Tab-Leiste. */
