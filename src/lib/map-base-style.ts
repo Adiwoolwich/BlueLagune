@@ -104,13 +104,13 @@ export function baseStyle(scheme: "light" | "dark", pal?: Pal): StyleSpecificati
 }
 
 export const BASE_ATTRIBUTION =
-  'Kartendaten &amp; Stationen · Daten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> (ODbL 1.0) · <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> (<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>) · weitere offene Datenquellen siehe <a href="/impressum#datenquellen">Impressum</a>';
+  'Daten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> (ODbL 1.0) · <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> (<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>) · <a href="/impressum#datenquellen">Impressum</a>';
 
 /** Sichtbare Basis-Attribution in der aktiven Sprache (DE/EN); Quellnamen & ODbL-1.0-Hinweis bleiben erhalten. */
 export function baseAttribution(): string {
   const dataWord = t("attrData");
   if (dataWord === "Data") {
-    return 'Map data &amp; stations · Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL 1.0) · <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> (<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>) · more open data sources see <a href="/impressum#datenquellen">Imprint</a>';
+    return 'Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL 1.0) · <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> (<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>) · <a href="/impressum#datenquellen">Imprint</a>';
   }
   return BASE_ATTRIBUTION;
 }

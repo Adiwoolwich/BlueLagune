@@ -347,12 +347,25 @@ export function canNavigateTo(s: {
   return isSensibleNavCoords(s.lat, s.lng);
 }
 
+export function formatStationMeta(state: string | undefined, typeLabelText: string): string {
+  return [state?.trim(), typeLabelText.trim()].filter(Boolean).join(" · ");
+}
+
+export function formatStationAddress(s: {
+  address?: string;
+  postalCode?: string;
+  city?: string;
+}): string {
+  const locality = [s.postalCode?.trim(), s.city?.trim()].filter(Boolean).join(" ");
+  return [s.address?.trim(), locality].filter(Boolean).join(", ");
+}
+
 export function fullAddress(s: {
   address?: string;
   postalCode?: string;
   city?: string;
   name?: string;
 }): string {
-  const line = [s.address, [s.postalCode, s.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const line = formatStationAddress(s);
   return line || (s.name ?? "");
 }

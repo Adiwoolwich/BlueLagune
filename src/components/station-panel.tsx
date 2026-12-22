@@ -10,7 +10,7 @@ import { alongRouteKm, centerOfBounds, formatKm, haversineKm, inBounds } from ".
 import { reverseNominatim } from "../lib/nominatim";
 import { downloadGpx, downloadStationGpx } from "../lib/gpx";
 import { fetchDrivingRoute } from "../lib/osrm";
-import { canNavigateTo, deriveStatus, findCity, hasPreciseCoords, isHttpPhotoUrl, type Station } from "../lib/stations";
+import { canNavigateTo, deriveStatus, findCity, formatStationAddress, formatStationMeta, hasPreciseCoords, isHttpPhotoUrl, type Station } from "../lib/stations";
 import {
   allStations,
   CORRIDOR_OPTIONS,
@@ -751,13 +751,15 @@ function Detail({ station }: { station: Station }) {
           />
         ) : null}
         <header>
-          <p className="text-xs tracking-wide text-muted uppercase">
-            {station.state} · {typeLabel(station.type)}
+          <p className="text-xs tracking-wide text-muted uppercase" data-bl-detail-meta>
+            {formatStationMeta(station.state, typeLabel(station.type))}
           </p>
           <h2 className="mt-1 text-2xl leading-tight font-semibold text-fg">{station.name}</h2>
-          <p className="mt-1 text-sm text-muted">
-            {station.address}, {station.postalCode} {station.city}
-          </p>
+          {formatStationAddress(station) ? (
+            <p className="mt-1 text-sm text-muted" data-bl-detail-addr>
+              {formatStationAddress(station)}
+            </p>
+          ) : null}
         </header>
         <div className="flex flex-wrap gap-2">
           <StatusBadge station={station} report={serverToLocal(station.id, live, reports[station.id])} />

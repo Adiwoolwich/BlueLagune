@@ -98,6 +98,34 @@ test.describe("BL-14: EU-Paket Welle 1 (FR, AT, CH, ES, IT) — Offline-Smoke", 
     }
   });
 
+  test("KANN-1: Alle Details ohne führenden Trennpunkt oder einsames Komma (FR & AT, DE & EN)", async ({ page }) => {
+    for (const lang of ["de", "en"] as const) {
+      for (const sample of [
+        { id: "osm-fr-n10000306455", lat: 48.259117, lng: -1.411724 },
+        { id: "osm-at-n10129883391", lat: 46.739495, lng: 12.366837 },
+      ]) {
+        await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+        await page.route("**/api/**", (r) =>
+          r.fulfill({ status: 200, contentType: "application/json", body: "{}" }),
+        );
+        await page.addInitScript((l) => {
+          localStorage.setItem("bl-skip-landing", "1");
+          localStorage.setItem("bl-lang", l);
+        }, lang);
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(`/?c=${sample.lat},${sample.lng}&z=11&id=${sample.id}`);
+        await page.locator("[data-bl-detail]").waitFor({ timeout: 10000 });
+        await page.getByRole("button", { name: lang === "de" ? "Alle Details" : "All details" }).click();
+        const meta = page.locator("[data-bl-detail-meta]");
+        await expect(meta).toBeVisible();
+        const metaText = (await meta.textContent())?.trim() ?? "";
+        expect(metaText, `${sample.id} (${lang}) meta`).not.toMatch(/^[·,]|·\s*$/);
+        const addrCount = await page.locator("[data-bl-detail-addr]").count();
+        expect(addrCount, `${sample.id} (${lang}) no empty comma address`).toBe(0);
+      }
+    }
+  });
+
   const MATRIX: Array<{ width: number; height: number; scheme: "light" | "dark" }> = [
     { width: 360, height: 800, scheme: "light" },
     { width: 360, height: 800, scheme: "dark" },
@@ -135,8 +163,50 @@ test.describe("BL-14: EU-Paket Welle 1 (FR, AT, CH, ES, IT) — Offline-Smoke", 
       expect(box!.width).toBeGreaterThanOrEqual(44);
       expect(box!.height).toBeGreaterThanOrEqual(44);
 
-      // Klick auf Schließen schließt Detail sauber
-      await closeBtn.click();
+      // SOLL-1: Karten-Footer (.leaflet-control-attribution) nicht abgeschnitten, ODbL 1.0 & /impressum voll sichtbar, Kontrast >= 4.5:1
+      const attrCheck = await page.evaluate(() => {
+        const el = document.querySelector<HTMLElement>(".leaflet-control-attribution");
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const imp = el.querySelector<HTMLAnchorElement>('a[href="/impressum#datenquellen"]');
+        const impR = imp?.getBoundingClientRect() ?? null;
+        const parseRgb = (s: string) => {
+          const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+          return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+        };
+        const lum = (rgb: number[]) => {
+          const c = rgb.map((v) => {
+            const x = v / 255;
+            return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+        };
+        const fg = parseRgb(getComputedStyle(el).color);
+        const bgEl = el.closest<HTMLElement>(".leaflet-bottom.leaflet-right") ?? document.body;
+        const bgRaw = getComputedStyle(bgEl).backgroundColor;
+        const bg = parseRgb(bgRaw && bgRaw !== "rgba(0, 0, 0, 0)" ? bgRaw : getComputedStyle(document.body).backgroundColor);
+        const contrast = fg && bg ? (Math.max(lum(fg), lum(bg)) + 0.05) / (Math.min(lum(fg), lum(bg)) + 0.05) : 0;
+        const tabbar = document.querySelector<HTMLElement>("[data-k1-tabbar]");
+        const tabR = tabbar ? tabbar.getBoundingClientRect() : null;
+        const overlapsTabbar = tabR ? r.top < tabR.bottom - 1 && r.bottom > tabR.top + 1 : false;
+        return {
+          clientWidth: el.clientWidth,
+          scrollWidth: el.scrollWidth,
+          text: el.textContent ?? "",
+          impVisible: Boolean(impR && impR.width > 0 && impR.height > 0 && impR.right <= window.innerWidth + 1 && impR.bottom <= window.innerHeight + 1),
+          contrast: Number(contrast.toFixed(2)),
+          overlapsTabbar,
+        };
+      });
+      expect(attrCheck, `attrCheck ${m.width}x${m.height}`).not.toBeNull();
+      expect(attrCheck!.scrollWidth, `SOLL-1 clipped at ${m.width}px (scrollWidth ${attrCheck!.scrollWidth} > clientWidth ${attrCheck!.clientWidth})`).toBeLessThanOrEqual(attrCheck!.clientWidth + 1);
+      expect(attrCheck!.text).toContain("ODbL 1.0");
+      expect(attrCheck!.impVisible, `SOLL-1 /impressum link visible at ${m.width}px`).toBe(true);
+      expect(attrCheck!.contrast, `SOLL-1 contrast at ${m.width}px`).toBeGreaterThanOrEqual(4.5);
+      expect(attrCheck!.overlapsTabbar, `SOLL-1 overlap with tabbar at ${m.width}px`).toBe(false);
+
+      // SOLL-2: Escape schließt [data-bl-detail] sauber
+      await page.keyboard.press("Escape");
       await expect(detail).toHaveCount(0);
 
       // Mehr-Tab zeigt ODbL-Attribution (auf Desktop & Mobil)
