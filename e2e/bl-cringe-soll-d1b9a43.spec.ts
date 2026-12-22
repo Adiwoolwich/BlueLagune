@@ -34,6 +34,11 @@ for (const name of ["Q874", "S4"] as const) {
     // Text tatsächlich sichtbar: elementFromPoint an Textmitte trifft den Banner
     const hit = await noteL.evaluate((n) => { const s = n.querySelector("span")!.getBoundingClientRect(); const pts = [0.1, 0.5, 0.9].map((f) => document.elementFromPoint(s.left + s.width * f, s.top + s.height / 2)); return pts.map((p) => (!!p && n.contains(p)) || (p ? p.tagName + "." + String(p.className).slice(0, 40) : "null")); });
     expect(hit, name + ": Bannertext verdeckt (elementFromPoint)").toEqual([true, true, true]);
+    // Cringe df82524: Griff-Pille „1 Station“ liegt obenauf, nicht unter .k1-search-main
+    const grab = page.locator(".bl-g-grab").first();
+    await expect(grab).toBeVisible();
+    const grabHit = await grab.evaluate((g) => { const r = g.getBoundingClientRect(); return [0.2, 0.5, 0.8].map((f) => { const e = document.elementFromPoint(r.left + r.width * f, r.top + r.height / 2); return (!!e && g.contains(e)) || (e ? e.tagName + "." + String(e.className).slice(0, 40) : "null"); }); });
+    expect(grabHit, name + ": Griff-Pille .bl-g-grab verdeckt (elementFromPoint)").toEqual([true, true, true]);
     const check = async (label: string) => {
       for (const sel of [".bl-g-card", "[data-k1-feedback-btn]", ".k1-tools > button", ".k1-tool-locate button", "[data-k1-layers]", "[data-k1-tabbar]", ".leaflet-control-attribution"]) {
         for (const b of await visibleBoxes(page, sel)) expect(overlap(note, b), name + " " + label + ": Banner " + JSON.stringify(note) + " überlappt " + sel + " " + JSON.stringify(b)).toBe(false);
