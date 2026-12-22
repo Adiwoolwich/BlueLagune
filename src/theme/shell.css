@@ -18,7 +18,8 @@
 :root[data-shell="g"] .bl-g-list,
 :root[data-shell="g"] .bl-g-menu,
 :root[data-shell="g"] .bl-g-side,
-:root[data-shell="g"] .bl-g-grab {
+:root[data-shell="g"] .bl-g-grab,
+:root[data-shell="g"] .bl-g-grab-toggle {
   background: var(--bl-surface-glass);
   color: var(--bl-text);
   border: 1px solid var(--bl-border);
@@ -33,7 +34,7 @@
 :root[data-shell="g"] .bl-g-icon:active { transform: scale(0.94); }
 :root[data-shell="g"] .bl-g-icon[aria-pressed="true"] { background: var(--bl-chip-active-bg); color: var(--bl-chip-active-text); }
 :root[data-shell="g"] .bl-g-fill { fill: currentColor; }
-:root[data-shell="g"] :is(.bl-g-icon, .bl-g-chip, .bl-g-card, .bl-g-btn, .bl-g-menu-row, .bl-g-link, .bl-g-grab):focus-visible {
+:root[data-shell="g"] :is(.bl-g-icon, .bl-g-chip, .bl-g-card, .bl-g-btn, .bl-g-menu-row, .bl-g-link, .bl-g-grab, .bl-g-grab-toggle):focus-visible {
   outline: 2px solid var(--bl-focus); outline-offset: 2px;
 }
 
@@ -92,11 +93,34 @@
   pointer-events: none;
 }
 :root[data-shell="g"] .bl-g-bottom > * { pointer-events: auto; }
-:root[data-shell="g"] .bl-g-grab {
-  align-self: center; flex: none; display: inline-flex; align-items: center; gap: 10px; height: 44px; min-height: 44px; padding: 0 18px;
-  border-radius: 999px; font-size: 14px; font-weight: 600; box-shadow: var(--bl-shadow-1);
+:root[data-shell="g"] .bl-g-bottom[data-collapsed="true"] { min-height: 0; gap: 0; }
+:root[data-shell="g"] .bl-g-grab-row {
+  align-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  max-width: calc(100vw - 24px); pointer-events: none;
 }
-:root[data-shell="g"] .bl-g-grab-bar { width: 28px; height: 4px; border-radius: 4px; background: var(--bl-text-muted); }
+:root[data-shell="g"] .bl-g-grab-row > * { pointer-events: auto; }
+:root[data-shell="g"] .bl-g-grab {
+  flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 10px; height: 44px; min-height: 44px; padding: 0 18px;
+  border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: var(--bl-shadow-1);
+}
+:root[data-shell="g"] .bl-g-grab-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-shell="g"] .bl-g-grab-bar { width: 28px; height: 4px; flex: none; border-radius: 4px; background: var(--bl-text-muted); }
+:root[data-shell="g"] .bl-g-grab-toggle {
+  flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+  border-radius: 999px; box-shadow: var(--bl-shadow-1);
+  transition: transform var(--bl-dur-fast) var(--bl-easing), background-color var(--bl-dur-fast) var(--bl-easing);
+}
+:root[data-shell="g"] .bl-g-grab-toggle:active { transform: scale(0.94); }
+:root[data-shell="g"] .bl-g-grab-chev { transition: transform var(--bl-dur-fast) var(--bl-easing); }
+:root[data-shell="g"] .bl-g-grab-toggle[aria-expanded="false"] .bl-g-grab-chev { transform: rotate(180deg); }
+@media (max-width: 374px) {
+  :root[data-shell="g"] .bl-g-grab { padding: 0 14px; gap: 8px; }
+  :root[data-shell="g"] .bl-g-grab-row { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-shell="g"] .bl-g-grab-toggle,
+  :root[data-shell="g"] .bl-g-grab-chev { transition: none; }
+}
 :root[data-shell="g"] .bl-g-carousel {
   display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 16px 4px; scroll-padding: 0 16px;
   scrollbar-width: none; overscroll-behavior-x: contain;
