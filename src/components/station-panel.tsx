@@ -197,7 +197,11 @@ const CHIP_KEYS: {
     | "chipNo"
     | "chipSe"
     | "chipDk"
-    | "chipBe";
+    | "chipBe"
+    | "chipPt"
+    | "chipHr"
+    | "chipPl"
+    | "chipCz";
   aria:
     | "ariaCassette"
     | "ariaGrey"
@@ -221,7 +225,11 @@ const CHIP_KEYS: {
     | "ariaNo"
     | "ariaSe"
     | "ariaDk"
-    | "ariaBe";
+    | "ariaBe"
+    | "ariaPt"
+    | "ariaHr"
+    | "ariaPl"
+    | "ariaCz";
 }[] = [
   { key: "cassette", label: "chipCassette", aria: "ariaCassette" },
   { key: "countryDe", label: "chipDe", aria: "ariaDe" },
@@ -235,6 +243,10 @@ const CHIP_KEYS: {
   { key: "countrySe", label: "chipSe", aria: "ariaSe" },
   { key: "countryDk", label: "chipDk", aria: "ariaDk" },
   { key: "countryBe", label: "chipBe", aria: "ariaBe" },
+  { key: "countryPt", label: "chipPt", aria: "ariaPt" },
+  { key: "countryHr", label: "chipHr", aria: "ariaHr" },
+  { key: "countryPl", label: "chipPl", aria: "ariaPl" },
+  { key: "countryCz", label: "chipCz", aria: "ariaCz" },
   { key: "greywater", label: "chipGrey", aria: "ariaGrey" },
   { key: "freshwater", label: "chipFresh", aria: "ariaFresh" },
   { key: "feeFree", label: "chipFree", aria: "ariaFree" },

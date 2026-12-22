@@ -40,7 +40,7 @@ export async function searchNominatimDe(query: string, limit = 8): Promise<Nomin
     url.searchParams.set("country", "nl");
   } else {
     url.searchParams.set("q", q);
-    url.searchParams.set("countrycodes", "de,nl,fr,at,ch,es,it,no,se,dk,be");
+    url.searchParams.set("countrycodes", "de,nl,fr,at,ch,es,it,no,se,dk,be,pt,hr,pl,cz");
   }
   url.searchParams.set("format", "jsonv2");
   url.searchParams.set("addressdetails", "1");

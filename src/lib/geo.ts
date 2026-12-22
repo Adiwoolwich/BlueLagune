@@ -77,22 +77,24 @@ export function isFiniteLatLng(lat: unknown, lng: unknown): lat is number {
   );
 }
 
-/** Bounding box for Europe incl. Mediterranean islands & Canary Islands (BL-14). */
+/** Bounding box for Europe incl. Mediterranean islands, Canary Islands, Madeira & Azores (BL-14). */
 export const EUROPE_NAV_BOUNDS: MapBounds = {
   south: 27.5,
   north: 71.5,
-  west: -18.5,
+  west: -31.5,
   east: 32.0,
 };
 
-/** Navigation coordinates must point into Europe (mainland/islands) or the Canary Islands. */
+/** Navigation coordinates must point into Europe (mainland/islands), the Canary Islands, Madeira or the Azores. */
 export function isSensibleNavCoords(lat: unknown, lng: unknown): lat is number {
   if (!isFiniteLatLng(lat, lng)) return false;
   const la = lat as number;
   const ln = lng as number;
   const inMainEurope = la >= 34.5 && la <= 71.5 && ln >= -11.0 && ln <= 32.0;
   const inCanaries = la >= 27.5 && la <= 29.5 && ln >= -18.5 && ln <= -13.3;
-  return inMainEurope || inCanaries;
+  const inMadeira = la >= 32.5 && la <= 33.2 && ln >= -17.4 && ln <= -16.2;
+  const inAzores = la >= 36.8 && la <= 39.8 && ln >= -31.4 && ln <= -24.9;
+  return inMainEurope || inCanaries || inMadeira || inAzores;
 }
 
 /** Distance along a polyline to the nearest projected point (km from start). */
