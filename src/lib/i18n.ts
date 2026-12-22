@@ -709,8 +709,12 @@ export function typeLabel(type: StationType): string {
 }
 
 export function feeLabel(fee?: FeeKind | null): string {
-  if (!fee) return t("feeUnknown");
-  const map: Record<FeeKind, Key> = { free: "feeFree", paid: "feePaid", guest: "feeGuest" };
+  if (!fee || fee === "unknown") return t("feeUnknownLabel");
+  const map: Record<Exclude<FeeKind, "unknown">, Key> = {
+    free: "feeFree",
+    paid: "feePaid",
+    guest: "feeGuest",
+  };
   return t(map[fee]);
 }
 
@@ -720,8 +724,23 @@ export function hoursKindLabel(hours: HoursKind): string {
     daytime: "hoursDay",
     seasonal: "hoursSeason",
     limited: "hoursLimited",
+    unknown: "hoursUnknown",
   };
   return t(map[hours]);
+}
+
+export function countryLabel(code: string): string {
+  const map: Record<string, Key> = {
+    de: "countryDE",
+    nl: "countryNL",
+    fr: "countryFR",
+    at: "countryAT",
+    ch: "countryCH",
+    es: "countryES",
+    it: "countryIT",
+  };
+  const key = map[code.toLowerCase()];
+  return key ? t(key) : code.toUpperCase();
 }
 
 export function certaintyLabel(c: HoursCertainty): string {
@@ -785,6 +804,7 @@ export function hoursLine(station: Station): string | null {
     return station.hoursNote ?? hoursKindLabel(station.hours);
   }
   if (station.hoursNote && station.hoursNote.trim()) return station.hoursNote.trim();
+  if (station.hours === "unknown") return null;
   if (station.hours) return hoursKindLabel(station.hours);
   return null;
 }

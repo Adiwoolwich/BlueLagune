@@ -57,6 +57,11 @@ export function parseUrl(search = typeof window === "undefined" ? "" : window.lo
   const conf = flag(p, "ok");
   const cde = flag(p, "de");
   const cnl = flag(p, "nl");
+  const cfr = flag(p, "fr");
+  const cat = flag(p, "at");
+  const cch = flag(p, "ch");
+  const ces = flag(p, "es");
+  const cit = flag(p, "it");
   if (cas != null) filters.cassette = cas;
   if (camp != null) filters.campsite = camp;
   if (cc != null) filters.camperclean = cc;
@@ -71,6 +76,11 @@ export function parseUrl(search = typeof window === "undefined" ? "" : window.lo
   if (conf != null) filters.confirmed = conf;
   if (cde != null) filters.countryDe = cde;
   if (cnl != null) filters.countryNl = cnl;
+  if (cfr != null) filters.countryFr = cfr;
+  if (cat != null) filters.countryAt = cat;
+  if (cch != null) filters.countryCh = cch;
+  if (ces != null) filters.countryEs = ces;
+  if (cit != null) filters.countryIt = cit;
   const r = num(p.get("r"));
   if (r != null) filters.radiusKm = r;
   if (query) filters.place = query;
@@ -116,6 +126,11 @@ export function buildSearchParams(view: {
   setFlag(p, "ok", f.confirmed, d.confirmed);
   setFlag(p, "de", f.countryDe, d.countryDe);
   setFlag(p, "nl", f.countryNl, d.countryNl);
+  setFlag(p, "fr", f.countryFr, d.countryFr);
+  setFlag(p, "at", f.countryAt, d.countryAt);
+  setFlag(p, "ch", f.countryCh, d.countryCh);
+  setFlag(p, "es", f.countryEs, d.countryEs);
+  setFlag(p, "it", f.countryIt, d.countryIt);
   if (f.radiusKm !== d.radiusKm) p.set("r", String(f.radiusKm));
   const q = (view.query ?? f.place).trim();
   if (q) p.set("q", q);

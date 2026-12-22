@@ -22,7 +22,7 @@ import {
 } from "../lib/store";
 import { copyShareUrl, shareUrl } from "../lib/url-state";
 import { postReport } from "../lib/reports";
-import { feeLabel, hoursLine, t, typeLabel, useLang } from "../lib/i18n";
+import { countryLabel, feeLabel, hoursLine, t, typeLabel, useLang } from "../lib/i18n";
 import { cn } from "../lib/utils";
 import { useSatConsent, withSatConsent } from "../lib/sat-preview";
 import { SatConsentPrompt, SatPreview, SatPreviewAttribution } from "./sat-preview";
@@ -187,7 +187,12 @@ const CHIP_KEYS: {
     | "chipHose"
     | "chipOk"
     | "chipDe"
-    | "chipNl";
+    | "chipNl"
+    | "chipFr"
+    | "chipAt"
+    | "chipCh"
+    | "chipEs"
+    | "chipIt";
   aria:
     | "ariaCassette"
     | "ariaGrey"
@@ -202,11 +207,21 @@ const CHIP_KEYS: {
     | "ariaHose"
     | "ariaOk"
     | "ariaDe"
-    | "ariaNl";
+    | "ariaNl"
+    | "ariaFr"
+    | "ariaAt"
+    | "ariaCh"
+    | "ariaEs"
+    | "ariaIt";
 }[] = [
   { key: "cassette", label: "chipCassette", aria: "ariaCassette" },
   { key: "countryDe", label: "chipDe", aria: "ariaDe" },
   { key: "countryNl", label: "chipNl", aria: "ariaNl" },
+  { key: "countryFr", label: "chipFr", aria: "ariaFr" },
+  { key: "countryAt", label: "chipAt", aria: "ariaAt" },
+  { key: "countryCh", label: "chipCh", aria: "ariaCh" },
+  { key: "countryEs", label: "chipEs", aria: "ariaEs" },
+  { key: "countryIt", label: "chipIt", aria: "ariaIt" },
   { key: "greywater", label: "chipGrey", aria: "ariaGrey" },
   { key: "freshwater", label: "chipFresh", aria: "ariaFresh" },
   { key: "feeFree", label: "chipFree", aria: "ariaFree" },
@@ -432,7 +447,7 @@ function StationList({ stations }: { stations: Station[] }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="truncate text-[16px] font-semibold leading-tight text-fg">
-                      {s.city}, {stationCountry(s) === "nl" ? t("countryNL") : t("countryDE")}
+                      {[s.city, countryLabel(stationCountry(s))].filter(Boolean).join(", ")}
                     </span>
                     {fav ? <Star className="size-3.5 shrink-0 fill-fg text-fg" /> : null}
                   </div>
@@ -745,13 +760,16 @@ function Detail({ station }: { station: Station }) {
         </header>
         <div className="flex flex-wrap gap-2">
           <StatusBadge station={station} report={serverToLocal(station.id, live, reports[station.id])} />
-          {station.fee ? (
+          {station.fee && station.fee !== "unknown" ? (
             <span className="inline-flex h-6 items-center rounded-full bg-surface px-2.5 text-xs text-muted ring-1 ring-border">
               {feeLabel(station.fee)}
             </span>
           ) : (
-            <span className="inline-flex h-6 items-center rounded-full bg-surface px-2.5 text-xs text-subtle ring-1 ring-border">
-              {t("feeUnknown")}
+            <span
+              data-fee-state="unknown"
+              className="inline-flex h-6 items-center rounded-full bg-surface px-2.5 text-xs text-subtle ring-1 ring-border"
+            >
+              {feeLabel(station.fee)}
             </span>
           )}
           {km != null ? (
@@ -806,9 +824,17 @@ function Detail({ station }: { station: Station }) {
           ).map(([label, on]) => (
             <span
               key={label}
-              className={cn("rounded-md px-2 py-1 text-xs", on ? "bg-ok/12 text-ok" : "bg-surface-2 text-subtle")}
+              data-feature-state={on === true ? "yes" : on === false ? "no" : "unknown"}
+              className={cn(
+                "rounded-md px-2 py-1 text-xs",
+                on === true
+                  ? "bg-ok/12 text-ok"
+                  : on === false
+                    ? "bg-surface-2 text-subtle"
+                    : "bg-surface text-muted ring-1 ring-border/70",
+              )}
             >
-              {label}
+              {on === null || on === undefined ? `${label}: ${t("unknownVal")}` : label}
             </span>
           ))}
         </div>

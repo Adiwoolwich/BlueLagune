@@ -27,6 +27,11 @@ export type Filters = {
   feeGuest: boolean;
   countryDe: boolean;
   countryNl: boolean;
+  countryFr: boolean;
+  countryAt: boolean;
+  countryCh: boolean;
+  countryEs: boolean;
+  countryIt: boolean;
   openNow: boolean;
   h24: boolean;
   hose: boolean;
@@ -65,6 +70,11 @@ export const defaultFilters: Filters = {
   feeGuest: false,
   countryDe: true,
   countryNl: true,
+  countryFr: true,
+  countryAt: true,
+  countryCh: true,
+  countryEs: true,
+  countryIt: true,
   openNow: false,
   h24: false,
   hose: false,
@@ -280,7 +290,13 @@ export const DE_STATES = new Set([
   "Thüringen",
 ]);
 
-export function stationCountry(s: Station): "de" | "nl" {
+export type StationCountryCode = "de" | "nl" | "fr" | "at" | "ch" | "es" | "it";
+
+export function stationCountry(s: Station): StationCountryCode {
+  const c = s.country?.toLowerCase();
+  if (c === "de" || c === "nl" || c === "fr" || c === "at" || c === "ch" || c === "es" || c === "it") {
+    return c;
+  }
   if (NL_STATES.has(s.state)) return "nl";
   return "de";
 }
@@ -289,7 +305,9 @@ export function stationCountry(s: Station): "de" | "nl" {
 export function stationLayer(s: Station): "campsite" | "automat" | "cassette" | null {
   if (s.type === "camperclean") return "automat";
   if (isCampsite(s)) return "campsite";
-  if (s.cassette) return "cassette";
+  if (s.cassette === true) return "cassette";
+  // OSM dump stations without explicit chemical_toilet subtag (cassette === null) belong to the standard dump layer unless typed as greywater-only.
+  if (s.cassette === null && s.type !== "greywater") return "cassette";
   return null;
 }
 
@@ -332,6 +350,11 @@ export function applyFilters(
     const country = stationCountry(s);
     if (country === "de" && !f.countryDe) return false;
     if (country === "nl" && !f.countryNl) return false;
+    if (country === "fr" && !f.countryFr) return false;
+    if (country === "at" && !f.countryAt) return false;
+    if (country === "ch" && !f.countryCh) return false;
+    if (country === "es" && !f.countryEs) return false;
+    if (country === "it" && !f.countryIt) return false;
     const layer = stationLayer(s);
     if (layer === "campsite" && !f.campsite) return false;
     // CamperClean is an overlay: automats appear in addition to cassette dumps.
@@ -340,9 +363,10 @@ export function applyFilters(
     // Greywater-only (cassette=false, layer null): hidden in default cassette view,
     // shown when the greywater chip is on.
     if (layer === null) {
-      if (!(f.greywater && s.greywater)) return false;
+      if (!(f.greywater && s.greywater === true)) return false;
     }
-    if (f.freshwater && !s.freshwater) return false;
+    if (f.greywater && layer !== null && s.greywater !== true) return false;
+    if (f.freshwater && s.freshwater !== true) return false;
     if (feeOn) {
       const ok =
         (s.fee === "free" && f.feeFree) ||
@@ -350,7 +374,7 @@ export function applyFilters(
         (s.fee === "guest" && f.feeGuest);
       if (!ok) return false;
     }
-    if (f.hose && !s.hose) return false;
+    if (f.hose && s.hose !== true) return false;
     if (f.h24 && s.hours !== "24h") return false;
     const report = serverToLocal(s.id, state.serverReports[s.id], state.reports[s.id]);
     if (f.openNow) {
