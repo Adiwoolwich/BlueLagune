@@ -1,6 +1,7 @@
 import { EmailMessage } from "cloudflare:email";
 import { VisitorStore, handleAdmin, type KV } from "./worker/visitors";
 import { MetricStore, handleMetric, handleMetricAdmin } from "./worker/metrics";
+import { isSpaRoute, isStaticAssetPath, notFoundHtmlResponse } from "./worker/seo";
 
 /**
  * Besuchszähler (Durable Object). Nur Tages-/Wochensummen; eindeutige Besucher pro Tag über
@@ -146,9 +147,7 @@ async function countVisit(env: Env, ip: string | null): Promise<void> {
 }
 
 function isSitePage(url: URL): boolean {
-  if (url.pathname.startsWith("/api/")) return false;
-  if (url.pathname.startsWith("/assets/")) return false;
-  return !/\.(js|css|png|jpe?g|svg|ico|webp|woff2?|map|json|txt|xml)$/i.test(url.pathname);
+  return isSpaRoute(url.pathname);
 }
 
 const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
@@ -371,6 +370,14 @@ export default {
     }
     if (url.pathname === "/api/feedback" && request.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders() });
+    }
+
+    if (url.pathname.startsWith("/api/")) {
+      return json({ ok: false, error: "not_found" }, 404);
+    }
+
+    if (!isSpaRoute(url.pathname) && !isStaticAssetPath(url.pathname)) {
+      return notFoundHtmlResponse();
     }
 
     if (request.method === "GET" && isSitePage(url)) {
