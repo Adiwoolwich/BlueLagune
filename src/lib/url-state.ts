@@ -1,3 +1,4 @@
+import { EUROPE_NAV_BOUNDS } from "./geo";
 import { MAP_CENTER } from "./stations";
 import { defaultFilters, type Filters } from "./store";
 
@@ -74,8 +75,8 @@ export function parseUrl(search = typeof window === "undefined" ? "" : window.lo
   if (r != null) filters.radiusKm = r;
   if (query) filters.place = query;
   return {
-    lat: Math.min(55.2, Math.max(47.2, lat)),
-    lng: Math.min(15.1, Math.max(3.2, lng)),
+    lat: Math.min(EUROPE_NAV_BOUNDS.north, Math.max(EUROPE_NAV_BOUNDS.south, lat)),
+    lng: Math.min(EUROPE_NAV_BOUNDS.east, Math.max(EUROPE_NAV_BOUNDS.west, lng)),
     zoom: Math.min(18, Math.max(4, zoom)),
     id,
     filters,
