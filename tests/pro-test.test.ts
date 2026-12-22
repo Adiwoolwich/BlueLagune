@@ -12,8 +12,8 @@ describe("Testseite Pro Europa (Fake Door, ohne Zahlung, ohne Daten, ohne Tracki
     expect(d.price).toBe("9,99 € pro Jahr inkl. MwSt.");
     expect(d.cta).toBe("Interesse zeigen");
     expect(d.thanks).toBe("Danke! Wir zählen nur anonym mit, wie viele Interesse haben – nichts über dich.");
-    expect(d.headline.europa).toBe("Entsorgen ohne böse Überraschung – in ganz Europa.");
-    expect(d.headline.frankreich).toBe("Frankreichs Aires de services auf deiner Karte");
+    expect(d.headline.europa).toBe("Optionales Werkzeug-Paket für deine Europa-Tour.");
+    expect(d.headline.frankreich).toBe("Mehr Komfort auf jeder Camper-Route in Europa.");
   });
   it("Nur DE/EN (User 12:42: NL raus), EN vollständig, NL fällt auf EN zurück", () => {
     expect(Object.keys(PRO_TEXT).sort()).toEqual(["de", "en"]);
