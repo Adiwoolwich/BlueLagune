@@ -483,18 +483,40 @@ function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
 function useFeedbackBelowOfflineNote() {
   useEffect(() => {
     const root = document.documentElement;
-    const update = () => {
-      const n = document.querySelector(".k1-top [data-bl-offline-note]");
+    let raf = 0;
+    let observedTop: Element | null = null;
+    // Safe-Area-/Layoutwechsel (z. B. env(safe-area-inset-top)) verschieben den Hinweis ohne DOM-Mutation → Kopfleiste per ResizeObserver beobachten.
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => update());
+    const measure = () => {
+      const top = document.querySelector(".k1-top");
+      // .k1-top kann nach dem Effekt erst erscheinen oder neu montiert werden → Beobachter immer am aktuellen Knoten.
+      if (ro && top !== observedTop) {
+        if (observedTop) ro.unobserve(observedTop);
+        if (top) ro.observe(top);
+        observedTop = top;
+      }
+      const n = top?.querySelector("[data-bl-offline-note]");
       const b = n?.getBoundingClientRect();
       if (b && b.height > 0) root.style.setProperty("--k1-feedback-top", `${Math.ceil(b.bottom + 8)}px`);
       else root.style.removeProperty("--k1-feedback-top");
     };
+    // Sofort messen und nach dem nächsten Layout erneut (Insets wirken teils erst nach dem Frame).
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(measure);
+    };
+    const update = () => {
+      measure();
+      schedule();
+    };
     update();
-    const mo = new MutationObserver(update);
-    const top = document.querySelector(".k1-top");
-    if (top) mo.observe(top, { childList: true, subtree: true });
+    // body-weit, aber nur einmal je Frame gemessen (Karten-Marker mutieren häufig).
+    const mo = new MutationObserver(schedule);
+    mo.observe(document.body, { childList: true, subtree: true });
     window.addEventListener("resize", update);
     return () => {
+      cancelAnimationFrame(raf);
+      ro?.disconnect();
       mo.disconnect();
       window.removeEventListener("resize", update);
       root.style.removeProperty("--k1-feedback-top");

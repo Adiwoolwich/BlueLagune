@@ -32,6 +32,7 @@ export const NOT_FOUND_HTML = `<!doctype html>
       :root { color-scheme: light dark; }
       body {
         margin: 0;
+        box-sizing: border-box;
         min-height: 100dvh;
         display: grid;
         place-items: center;
