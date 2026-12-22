@@ -83,6 +83,11 @@ export const extraDe = {
   attrFooterLead: "Kartendaten & Stationen: ©",
   attrFooterOsm: "OpenStreetMap-Mitwirkende",
   attrFooterMid: "(ODbL 1.0) · OpenFreeMap · weitere offene Datenquellen siehe",
+  imprintContactFormLabel: "Kontaktformular:",
+  imprintContactFormLink: "Direkt zum Kontaktformular",
+  imprintContactFormNote: "Schneller elektronischer Kontaktweg (§ 5 Abs. 1 Nr. 2 DDG); Nachrichten werden direkt per E-Mail an uns zugestellt.",
+  fbPrivacyHint: "Hinweis zum Datenschutz: Deine Angaben nutzen wir nur zur Bearbeitung deiner Anfrage. Details in der",
+  fbPrivacyLink: "Datenschutzerklärung",
 } as const;
 
 export const extraEn: Record<keyof typeof extraDe, string> = {
@@ -167,6 +172,11 @@ export const extraEn: Record<keyof typeof extraDe, string> = {
   attrFooterLead: "Map data & stations: ©",
   attrFooterOsm: "OpenStreetMap contributors",
   attrFooterMid: "(ODbL 1.0) · OpenFreeMap · more open data sources see",
+  imprintContactFormLabel: "Contact form:",
+  imprintContactFormLink: "Open contact form",
+  imprintContactFormNote: "Fast electronic contact channel (§ 5(1) no. 2 DDG); messages are delivered directly to us by email.",
+  fbPrivacyHint: "Privacy notice: We use your details solely to process your enquiry. Details in our",
+  fbPrivacyLink: "privacy policy",
 };
 
 // NL: neue Texte nur DE/EN (User 30.10. 12:42); fehlende Schlüssel fallen auf DE zurück.

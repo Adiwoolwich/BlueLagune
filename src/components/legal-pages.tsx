@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { SAT_LATER_KEY, revokeSat, useSatConsent } from "@/lib/sat-preview";
 import { LEGAL_TOKEN_CSS } from "@/theme/legal-tokens";
 import "@/theme/legal-sat.css";
-import { LEGAL, hasCompleteImprint } from "@/lib/legal";
+import { LEGAL, hasCompleteImprint, legalCountry } from "@/lib/legal";
 import { SiteFooter } from "@/components/site-footer";
 import { t, useLang } from "@/lib/i18n";
 
@@ -28,7 +28,7 @@ function Shell({ title, kicker, children }: { title: string; kicker: string; chi
 }
 
 export function ImpressumPage() {
-  useLang();
+  const lang = useLang();
   const odr = t("imprintOdrP", { url: "https://ec.europa.eu/consumers/odr" });
   const [odrBefore, odrAfter] = odr.split("https://ec.europa.eu/consumers/odr");
   const osmUrl = "https://www.openstreetmap.org/copyright";
@@ -45,15 +45,37 @@ export function ImpressumPage() {
           <br />
           {LEGAL.zip} {LEGAL.city}
           <br />
-          {LEGAL.country}
+          {legalCountry(lang)}
         </p>
       ) : (
         <p>{t("imprintFallback")}</p>
       )}
       <h2>{t("imprintContact")}</h2>
-      <p>
-        E-Mail: <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>
-      </p>
+      <div className="space-y-2" data-bl-imprint-contact>
+        <p>
+          E-Mail:{" "}
+          <a href={`mailto:${LEGAL.email}`} className="inline-flex min-h-11 items-center underline underline-offset-2">
+            {LEGAL.email}
+          </a>
+        </p>
+        {LEGAL.phone ? (
+          <p>
+            Tel.: <a href={`tel:${LEGAL.phone}`}>{LEGAL.phone}</a>
+          </p>
+        ) : null}
+        <p>
+          {t("imprintContactFormLabel")}{" "}
+          <a
+            href={LEGAL.contactFormPath}
+            data-bl-imprint-contact-form
+            className="inline-flex min-h-11 items-center underline underline-offset-2"
+          >
+            {t("imprintContactFormLink")}
+          </a>
+          <br />
+          <span className="text-xs text-muted">{t("imprintContactFormNote")}</span>
+        </p>
+      </div>
       <h2>{t("imprintResponsible")}</h2>
       <p>{t("imprintResponsibleP", { name: LEGAL.operatorName || t("imprintOperator") })}</p>
       <h2>{t("imprintLiability")}</h2>
