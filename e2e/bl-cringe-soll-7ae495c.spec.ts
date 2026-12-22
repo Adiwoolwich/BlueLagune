@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openMap } from "./helpers";
-import { NOT_FOUND_HTML } from "../worker/seo";
+import { NOT_FOUND_HTML } from "../worker/http";
 
 // Cringe 7ae495c SOLL-1/2/3: Safe-Area Feedback-Button, 404-Scroll-Überhang, Ebenen-Button im Querformat.
 // Safe-Area über CDP Emulation.setSafeAreaInsetsOverride (Chromium-Safe-Area, kein echtes iOS).

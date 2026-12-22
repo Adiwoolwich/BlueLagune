@@ -18,6 +18,8 @@ function makeEnv() {
       fetch: vi.fn(async (req: Request) => {
         const u = new URL(req.url);
         assetFetches.push(u.pathname);
+        // Wie echtes ASSETS mit not_found_handling = "none" (891c783): nur vorhandene Dateien liefern 200.
+        if (u.pathname !== "/" && !/\.[a-z0-9]+$/i.test(u.pathname)) return new Response("not found", { status: 404 });
         return new Response(`<html><body>SPA:${u.pathname}</body></html>`, {
           status: 200,
           headers: { "Content-Type": "text/html; charset=utf-8" },
@@ -76,7 +78,7 @@ describe("C1: BL-4 Echte HTTP-404 im Worker", () => {
     expect(html).toContain("Seite nicht gefunden");
     expect(html).toContain('href="/"');
     expect(html).toContain('name="robots" content="noindex');
-    expect(assetFetches).toHaveLength(0);
+    expect(assetFetches).not.toContain("/index.html");
     expect(visitCalls).toHaveLength(0);
   });
 
@@ -85,7 +87,7 @@ describe("C1: BL-4 Echte HTTP-404 im Worker", () => {
       const { env, ctx, assetFetches } = makeEnv();
       const res = await worker.fetch(new Request(`https://blue-lagune.com${p}`), env, ctx);
       expect(res.status, `Pfad ${p} muss 404 liefern`).toBe(404);
-      expect(assetFetches).toHaveLength(0);
+      expect(assetFetches).not.toContain("/index.html");
     }
   });
 
@@ -102,7 +104,8 @@ describe("C1: BL-4 Echte HTTP-404 im Worker", () => {
       const { env, ctx, assetFetches } = makeEnv();
       const res = await worker.fetch(new Request(`https://blue-lagune.com${p}`), env, ctx);
       expect(res.status, `Pfad ${p} muss 200 liefern`).toBe(200);
-      expect(assetFetches).toContain(p);
+      // 891c783: SPA-Routen werden auf /index.html umgeschrieben ("/" direkt).
+      expect(assetFetches).toContain(p === "/" ? "/" : "/index.html");
     }
   });
 

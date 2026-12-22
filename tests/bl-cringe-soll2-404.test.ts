@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NOT_FOUND_HTML } from "../worker/seo";
+import { NOT_FOUND_HTML } from "../worker/http";
 
 describe("Cringe 7ae495c SOLL-2: 404-Seite ohne Scroll-Überhang", () => {
   it("body mit min-height: 100dvh + padding nutzt box-sizing: border-box", () => {
