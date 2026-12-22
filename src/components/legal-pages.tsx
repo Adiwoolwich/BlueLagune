@@ -153,16 +153,33 @@ function SatPreviewPrivacy() {
 }
 
 export function DatenschutzPage() {
-  useLang();
+  const lang = useLang();
   return (
     <Shell kicker={t("legalKicker")} title={t("privacyTitle")}>
-      <p>
-        {t("privacyP1")} (<a href="/impressum">{t("imprintTitle")}</a>).
-      </p>
+      <h2>{t("privacyControllerTitle")}</h2>
+      <div className="space-y-1" data-bl-privacy-controller>
+        <p>{t("privacyP1")}</p>
+        <p>
+          {LEGAL.operatorName}
+          <br />
+          {LEGAL.street}
+          <br />
+          {LEGAL.zip} {LEGAL.city}
+          <br />
+          {legalCountry(lang)}
+          <br />
+          E-Mail:{" "}
+          <a href={`mailto:${LEGAL.email}`} className="inline-flex min-h-11 items-center underline underline-offset-2">
+            {LEGAL.email}
+          </a>{" "}
+          (<a href="/impressum" className="inline-flex min-h-11 items-center underline underline-offset-2">{t("imprintTitle")}</a>)
+        </p>
+      </div>
       <h2>{t("privacyWhich")}</h2>
-      <ul className="list-disc space-y-1 pl-5">
+      <ul className="list-disc space-y-2 pl-5">
         <li>
-          <strong className="text-fg">{t("privacyMap")}</strong> {t("privacyMapP")} <a href="#satellitenvorschau">{useLang() === "de" ? "→ Satellitenvorschau" : "→ Satellite preview"}</a>
+          <strong className="text-fg">{t("privacyMap")}</strong> {t("privacyMapP")}{" "}
+          <a href="#satellitenvorschau">{lang === "de" ? "→ Satellitenvorschau" : "→ Satellite preview"}</a>
         </li>
         <li>
           <strong className="text-fg">{t("privacyLoc")}</strong> {t("privacyLocP")}
@@ -170,7 +187,7 @@ export function DatenschutzPage() {
         <li>
           <strong className="text-fg">{t("privacyLs")}</strong> {t("privacyLsP")}
         </li>
-        <li>
+        <li data-bl-privacy-cloudflare>
           <strong className="text-fg">{t("privacyHost")}</strong> {t("privacyHostP")}
         </li>
         <li data-bl-privacy-visit>{t("privacyVisitP")}</li>
@@ -182,13 +199,23 @@ export function DatenschutzPage() {
           <strong className="text-fg">{t("privacyGeo")}</strong> {t("privacyGeoP")}
         </li>
       </ul>
+      <section id="kontaktformular" aria-labelledby="kontaktformular-h" data-bl-privacy-contact>
+        <h2 id="kontaktformular-h">{t("privacyContactTitle")}</h2>
+        <p>{t("privacyContactP")}</p>
+      </section>
       <SatPreviewPrivacy />
       <h2>{t("privacyLaw")}</h2>
       <p>{t("privacyLawP")}</p>
-      <h2>{t("privacyRights")}</h2>
-      <p>
-        {t("privacyRightsP")} <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.
-      </p>
+      <section data-bl-privacy-rights>
+        <h2>{t("privacyRights")}</h2>
+        <p>
+          {t("privacyRightsP")}{" "}
+          <a href={`mailto:${LEGAL.email}`} className="inline-flex min-h-11 items-center underline underline-offset-2">
+            {LEGAL.email}
+          </a>
+          .
+        </p>
+      </section>
       <h2>{t("privacyCookies")}</h2>
       <p>{t("privacyCookiesP")}</p>
     </Shell>
