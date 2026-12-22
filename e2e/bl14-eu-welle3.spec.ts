@@ -111,8 +111,8 @@ test.describe("BL-14: EU-Paket Welle 3 (PT, HR, PL, CZ) — Offline-Smoke & Regr
 
       // Navigations-Link nutzt exakte Zielkoordinaten (insb. Madeira & Azoren ohne Fallback/Abweisung)
       const navHref = await detail.locator("a.shadow-btn").getAttribute("href");
-      expect(navHref ?? "", `navHref for ${sample.id}`).toContain(sample.lat.toFixed(4));
-      expect(navHref ?? "", `navHref for ${sample.id}`).toContain(sample.lng.toFixed(4));
+      expect(navHref ?? "", `navHref for ${sample.id}`).toContain(String(sample.lat));
+      expect(navHref ?? "", `navHref for ${sample.id}`).toContain(String(sample.lng));
 
       expect(loadedAssets.length).toBeGreaterThanOrEqual(1);
       expect(loadedAssets[0]?.status).toBe(200);
@@ -229,7 +229,7 @@ test.describe("BL-14: EU-Paket Welle 3 (PT, HR, PL, CZ) — Offline-Smoke & Regr
             const x = v / 255;
             return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
           });
-          return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.722 * c[2]! * 0 + 0.0722 * c[2]!;
+          return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
         };
         const fg = parseRgb(getComputedStyle(el).color);
         const bgEl = el.closest<HTMLElement>(".leaflet-bottom.leaflet-right") ?? document.body;
