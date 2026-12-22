@@ -22,11 +22,21 @@ describe("BL-14 Cringe-Nachbesserung (SOLL-1, SOLL-2, KANN-1)", () => {
     expect(stylesCss).not.toMatch(/\.leaflet-control-attribution\s*\{[^}]*white-space:\s*nowrap/);
   });
 
-  it("SOLL-2: DetailCard registriert Escape-Listener mit Modal-Vorrang und sauberer Abmeldung", () => {
+  it("SOLL-1 (Nachbesserung 2): DetailCard-Escape gibt Dialogen/Ebenen-Menü & Melden-Modus deterministisch Vorrang", () => {
     const ds = readFileSync("src/components/shell/design-shell.tsx", "utf8");
     expect(ds).toContain('e.key !== "Escape"');
-    expect(ds).toContain('[role="dialog"][aria-modal="true"]');
+    expect(ds).toContain('[role="dialog"][aria-modal="true"], [data-k1-layers]');
+    expect(ds).toContain("if (reporting) {");
+    expect(ds).toContain("setReporting(false);");
     expect(ds).toContain('window.removeEventListener("keydown", onKey)');
+  });
+
+  it("SOLL-2 (Nachbesserung 2): Alle Details (station-panel Detail) schließt per Escape mit Menü-Vorrang & sub-Cleanup", () => {
+    const sp = readFileSync("src/components/station-panel.tsx", "utf8");
+    expect(sp).toContain('[role="dialog"][aria-modal="true"], [data-k1-layers]');
+    expect(sp).toContain('window.removeEventListener("keydown", onKey)');
+    const k1 = readFileSync("src/components/shell/konzept1.tsx", "utf8");
+    expect(k1).toContain('cur === "details" ? null : cur');
   });
 
   it("KANN-1: formatStationMeta & formatStationAddress erzeugen keine führenden Trennpunkte oder einsamen Kommas", () => {

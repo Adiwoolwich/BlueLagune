@@ -307,13 +307,18 @@ export function DetailCard({ station, onMore, inline, sat }: { station: Station;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
-      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      // Überlagernde Dialoge/Menüs (inkl. Ebenen-Menü [data-k1-layers], Suche, Modale) haben immer Vorrang — unabhängig von der Listener-Reihenfolge.
+      if (document.querySelector('[role="dialog"][aria-modal="true"], [data-k1-layers]')) return;
       e.preventDefault();
+      if (reporting) {
+        setReporting(false);
+        return;
+      }
       select(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [select]);
+  }, [reporting, select]);
 
   async function share() {
     const url = shareUrl({ ...mapView, id: station.id, filters, query });

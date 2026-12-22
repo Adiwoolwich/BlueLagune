@@ -689,6 +689,19 @@ function Detail({ station }: { station: Station }) {
     }
   }
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      // Überlagernde Dialoge/Menüs (inkl. Ebenen-Menü [data-k1-layers]) haben Vorrang.
+      if (document.querySelector('[role="dialog"][aria-modal="true"], [data-k1-layers]')) return;
+      e.preventDefault();
+      select(null);
+      setPanel("list");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [select, setPanel]);
+
   async function sendStatus(status: "ok" | "broken") {
     if (reportBusy) return;
     setReportBusy(true);

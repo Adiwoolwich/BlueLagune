@@ -560,6 +560,8 @@ export function Konzept1Shell(props: ShellProps) {
     if (selectedId) {
       setTab("karte");
       setSub(null);
+    } else {
+      setSub((cur) => (cur === "details" ? null : cur));
     }
   }, [selectedId]);
 

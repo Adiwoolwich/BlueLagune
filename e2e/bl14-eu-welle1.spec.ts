@@ -126,6 +126,54 @@ test.describe("BL-14: EU-Paket Welle 1 (FR, AT, CH, ES, IT) — Offline-Smoke", 
     }
   });
 
+  test("SOLL-1 (Nachbesserung 2): Escape-Vorrang über Detailkarte (Ebenen-Menü & Melden-Modus)", async ({ page }) => {
+    await setupOfflineRoutes(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/?c=48.259117,-1.411724&z=11&id=osm-fr-n10000306455");
+    const detail = page.locator("[data-bl-detail]");
+    await expect(detail).toBeVisible({ timeout: 10000 });
+
+    // Fall A: Ebenen-Menü über Detailkarte -> 1x Escape schließt NUR Ebenen-Menü, 2x Escape schließt Detailkarte
+    await page.locator("[data-bl-layers]").click();
+    await expect(page.locator("[data-k1-layers]")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-k1-layers]")).toHaveCount(0);
+    await expect(detail).toBeVisible();
+
+    // Fall B: Melden-Modus in Detailkarte -> 1x Escape beendet NUR Melden-Modus, 2x Escape schließt Detailkarte
+    await detail.getByRole("button", { name: "Melden" }).click();
+    await expect(detail.getByRole("button", { name: "Funktioniert" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(detail.getByRole("button", { name: "Funktioniert" })).toHaveCount(0);
+    await expect(detail).toBeVisible();
+    await expect(detail.getByRole("button", { name: "Melden" })).toBeVisible();
+
+    // 2. Escape schließt nun die Detailkarte sauber
+    await page.keyboard.press("Escape");
+    await expect(detail).toHaveCount(0);
+  });
+
+  test("SOLL-2 (Nachbesserung 2): Escape schließt Vollansicht Alle Details (mit Menü-Vorrang)", async ({ page }) => {
+    await setupOfflineRoutes(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/?c=48.259117,-1.411724&z=11&id=osm-fr-n10000306455");
+    await expect(page.locator("[data-bl-detail]")).toBeVisible({ timeout: 10000 });
+    await page.getByRole("button", { name: "Alle Details" }).click();
+    await expect(page.locator("[data-bl-detail-meta]")).toBeVisible();
+
+    // Überlagerndes Ebenen-Menü hat auch über „Alle Details“ Vorrang
+    await page.locator("[data-bl-layers]").click();
+    await expect(page.locator("[data-k1-layers]")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-k1-layers]")).toHaveCount(0);
+    await expect(page.locator("[data-bl-detail-meta]")).toBeVisible();
+
+    // Nächstes Escape schließt „Alle Details“ sauber
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-bl-detail-meta]")).toHaveCount(0);
+    await expect(page.locator("[data-bl-detail]")).toHaveCount(0);
+  });
+
   const MATRIX: Array<{ width: number; height: number; scheme: "light" | "dark" }> = [
     { width: 360, height: 800, scheme: "light" },
     { width: 360, height: 800, scheme: "dark" },
