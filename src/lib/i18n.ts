@@ -383,7 +383,7 @@ const de = {
   privacyCookies: "Cookies",
   privacyCookiesP: "Keine Tracking- oder Werbe-Cookies.",
   privacyData: "Stationsdaten:",
-  privacyDataP: "OpenStreetMap, Bordatlas, Betreiber und Community.",
+  privacyDataP: "OpenStreetMap, Betreiber und Community.",
   privacyGeo: "Ortssuche:",
   privacyGeoP: "Wenn du einen Ort oder eine PLZ eingibst oder die Karte verschiebst bzw. deinen Standort anzeigst, sendet dein Browser den eingegebenen Text bzw. die Koordinaten der Kartenmitte (nach Tippen auf „Standort“ also ungefähr deinen Standort) und deine IP-Adresse an Nominatim der OpenStreetMap Foundation (Vereinigtes Königreich, Angemessenheitsbeschluss). Zweck: Ortsnamen finden. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.",
   hoursUnknown: "unbekannt",
@@ -392,7 +392,7 @@ const de = {
   reportNotePh: "z. B. Münze klemmt …",
   reportErr: "Meldung hat nicht geklappt. Bitte später noch einmal.",
   reportRate: "Zu viele Meldungen. Bitte später noch einmal.",
-  sourceCredits: "Stationsdaten: OpenStreetMap, Bordatlas, Betreiber, Community.",
+  sourceCredits: "Stationsdaten: OpenStreetMap, Betreiber, Community.",
 } as const;
 
 const en: Record<keyof typeof de, string> = {
@@ -662,7 +662,7 @@ const en: Record<keyof typeof de, string> = {
   privacyCookies: "Cookies",
   privacyCookiesP: "No tracking or advertising cookies.",
   privacyData: "Station data:",
-  privacyDataP: "OpenStreetMap, Bordatlas, operators and the community.",
+  privacyDataP: "OpenStreetMap, operators and the community.",
   privacyGeo: "Place search:",
   privacyGeoP: "When you enter a place or postcode, or move the map or show your location, your browser sends the text you entered or the coordinates of the map centre (after tapping “Location”, roughly your own location) and your IP address to Nominatim of the OpenStreetMap Foundation (United Kingdom, adequacy decision). Purpose: finding place names. Legal basis: Art. 6(1)(f) GDPR.",
   hoursUnknown: "unknown",
@@ -671,7 +671,7 @@ const en: Record<keyof typeof de, string> = {
   reportNotePh: "e.g. coin jammed …",
   reportErr: "Could not send the report. Please try again later.",
   reportRate: "Too many reports. Please try again later.",
-  sourceCredits: "Station data: OpenStreetMap, Bordatlas, operators, community.",
+  sourceCredits: "Station data: OpenStreetMap, operators, community.",
 };
 
 /** NL ohne eigene Rechtstexte (privacySatP/LsP/ProP/LawP): diese fallen bewusst auf EN zurück (Lex-Nachtrag 30.10.). */
