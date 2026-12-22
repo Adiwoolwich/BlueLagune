@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Flag, Layers, List, Satellite, Share2, Star, X } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, Flag, Layers, List, Satellite, Share2, Star, X } from "lucide-react";
 import { MapHost } from "../map-host";
 import { LocateButton, SearchAndFilters, SearchBar, StationPanel } from "../station-panel";
 import { OfflineButton, OfflineNotice } from "../offline-panel";
@@ -45,6 +45,8 @@ const TXT: Record<string, Record<Lang, string>> = {
   free: { de: "Gratis", en: "Free", nl: "Gratis" },
   empty: { de: "Keine Station im Ausschnitt", en: "No station in view", nl: "Geen station in beeld" },
   save: { de: "Merken", en: "Save", nl: "Bewaren" },
+  collapseCarousel: { de: "Stations-Karussell einklappen", en: "Collapse station carousel", nl: "Stationcarrousel inklappen" },
+  expandCarousel: { de: "Stations-Karussell ausklappen", en: "Expand station carousel", nl: "Stationcarrousel uitklappen" },
 };
 export function tx(k: keyof typeof TXT, lang: string, n?: number): string {
   const pick = (key: string) => TXT[key]?.[(lang as Lang) in TXT[key] ? (lang as Lang) : "de"];
@@ -184,25 +186,36 @@ function useNearby(stations: Station[]) {
   }, [stations, origin, bounds]);
 }
 
+export type CarouselSwipeAction = "collapse" | "expand" | "list" | null;
+
+export function resolveCarouselSwipe(dx: number, dy: number, collapsed: boolean): CarouselSwipeAction {
+  if (Math.abs(dy) <= Math.abs(dx) * 1.4) return null;
+  if (dy > 48 && !collapsed) return "collapse";
+  if (dy < -48) return collapsed ? "expand" : "list";
+  return null;
+}
+
 export function Carousel({ stations, onList, sat }: { stations: Station[]; onList: () => void; sat?: boolean }) {
   const lang = useLang();
   const { list, total, origin } = useNearby(stations);
   const focusId = useAppStore((s) => s.focusId);
   const setFocus = useAppStore((s) => s.setFocus);
   const select = useAppStore((s) => s.select);
+  const [collapsed, setCollapsed] = useState(false);
+  const trackId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const fromScroll = useRef<string | null>(null);
   const timer = useRef<number | null>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
-  useSatNeighborPrefetch(list, focusId ?? list[0]?.id ?? null, Boolean(sat));
+  useSatNeighborPrefetch(list, focusId ?? list[0]?.id ?? null, Boolean(sat) && !collapsed);
 
   // Pin getippt → Karte ins Bild scrollen
   useEffect(() => {
-    if (!focusId || fromScroll.current === focusId) return;
+    if (collapsed || !focusId || fromScroll.current === focusId) return;
     const el = ref.current?.querySelector<HTMLElement>(`[data-card="${CSS.escape(focusId)}"]`);
     el?.scrollIntoView({ inline: "center", block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [focusId]);
+  }, [collapsed, focusId]);
 
   function onScroll() {
     if (timer.current != null) window.clearTimeout(timer.current);
@@ -231,25 +244,44 @@ export function Carousel({ stations, onList, sat }: { stations: Station[]; onLis
     <section
       className="bl-g-bottom"
       data-bl-carousel
+      data-collapsed={collapsed ? "true" : "false"}
       aria-label={t("nearbyStations")}
-      onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+      onTouchStart={(e) => {
+        const t0 = e.touches[0];
+        if (t0) touch.current = { x: t0.clientX, y: t0.clientY };
+      }}
       onTouchEnd={(e) => {
         const s = touch.current;
         touch.current = null;
-        if (!s) return;
-        const dx = e.changedTouches[0].clientX - s.x;
-        const dy = e.changedTouches[0].clientY - s.y;
-        if (dy < -48 && Math.abs(dy) > Math.abs(dx) * 1.4) onList();
+        const t1 = e.changedTouches[0];
+        if (!s || !t1) return;
+        const action = resolveCarouselSwipe(t1.clientX - s.x, t1.clientY - s.y, collapsed);
+        if (action === "collapse") setCollapsed(true);
+        else if (action === "expand") setCollapsed(false);
+        else if (action === "list") onList();
       }}
     >
-      <button type="button" className="bl-g-grab" onClick={onList} aria-label={tx("all", lang, total)}>
-        <span className="bl-g-grab-bar" aria-hidden />
-        <span className="bl-g-grab-text">{tx("all", lang, total)}</span>
-      </button>
-      {list.length === 0 ? (
-        <p className="bl-g-card bl-g-empty">{tx("empty", lang)}</p>
+      <div className="bl-g-grab-row">
+        <button type="button" className="bl-g-grab" onClick={onList} aria-label={tx("all", lang, total)}>
+          <span className="bl-g-grab-bar" aria-hidden />
+          <span className="bl-g-grab-text">{tx("all", lang, total)}</span>
+        </button>
+        <button
+          type="button"
+          className="bl-g-grab-toggle"
+          data-bl-carousel-toggle
+          aria-expanded={!collapsed}
+          aria-controls={collapsed ? undefined : trackId}
+          aria-label={collapsed ? tx("expandCarousel", lang) : tx("collapseCarousel", lang)}
+          onClick={() => setCollapsed((c) => !c)}
+        >
+          <ChevronDown className="size-4 bl-g-grab-chev" aria-hidden />
+        </button>
+      </div>
+      {collapsed ? null : list.length === 0 ? (
+        <p id={trackId} className="bl-g-card bl-g-empty">{tx("empty", lang)}</p>
       ) : (
-        <div ref={ref} className="bl-g-carousel" onScroll={onScroll}>
+        <div id={trackId} ref={ref} className="bl-g-carousel" onScroll={onScroll}>
           {list.map((s) => {
             const km = origin ? haversineKm(origin, s) : null;
             return (
