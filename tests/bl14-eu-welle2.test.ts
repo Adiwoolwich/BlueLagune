@@ -83,7 +83,7 @@ describe("BL-14 Welle 2: Europa-Koordinaten (Nordkap, Vardø & Skandinavien/Bene
 describe("BL-14 Welle 2: Collective-Database-Assets (NO, SE, DK, BE — 1.496 Stationen, 0 Paare < 50 m)", () => {
   it("alle 4 Welle-2-JSONs liegen getrennt unter public/data/ mit exakten Zahlen & 0 Paaren < 50 m", () => {
     expect([...EU_WAVE2_COUNTRIES]).toEqual(["no", "se", "dk", "be"]);
-    expect([...EU_COUNTRIES]).toEqual([...EU_WAVE1_COUNTRIES, ...EU_WAVE2_COUNTRIES]);
+    expect([...EU_COUNTRIES]).toEqual(expect.arrayContaining([...EU_WAVE1_COUNTRIES, ...EU_WAVE2_COUNTRIES]));
 
     let total = 0;
     const allIds = new Set<string>();

@@ -242,6 +242,10 @@ function MapApp() {
       se: filters.countrySe,
       dk: filters.countryDk,
       be: filters.countryBe,
+      pt: filters.countryPt,
+      hr: filters.countryHr,
+      pl: filters.countryPl,
+      cz: filters.countryCz,
     };
     if (bounds) {
       for (const cc of euCountriesForBounds(bounds)) {
